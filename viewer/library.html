@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library · Model &amp; Print</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body class="guide lib">
+
+<header class="gTop">
+  <a class="gLogo" href="library.html"><img src="logo-light.svg" alt="Model &amp; Print" width="153" height="22"></a>
+  <span class="gCrumb">Library: projects, know-how and sources</span>
+  <a class="gOpen" id="lOpen" href="./">Open the workshop</a>
+</header>
+
+<main class="gMain" id="lMain" aria-busy="true">
+  <section class="lHero">
+    <p class="lTag">Describe it, shape it, print it.</p>
+    <h1>Everything Model &amp; Print makes, and why it is made that way.</h1>
+    <p class="gBlurb">Every project with its real print time and filament, and
+      the know-how behind the designs — which plastic, which fit, which bought
+      part — with the source for each claim.</p>
+    <form class="lSearch" id="lSearch" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="lQ" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search the library" aria-label="Search projects, articles and sources">
+      <button type="button" id="lClear" hidden>Clear</button>
+    </form>
+    <p class="lCounts"><span id="lCounts"></span> <a class="lQueue" id="lQueue" href="queue.html">Print queue: what to print first</a></p>
+  </section>
+
+  <section class="gSec" id="lResults" aria-labelledby="lResH" aria-live="polite" hidden>
+    <div class="gSecHead">
+      <h2 id="lResH">Results</h2>
+      <p class="gSecSub" id="lResSub"></p>
+    </div>
+    <ol class="lHits" id="lHits"></ol>
+  </section>
+
+  <div id="lShelves">
+    <section class="gSec" id="start" aria-labelledby="lStartH">
+      <div class="gSecHead">
+        <h2 id="lStartH">Start here</h2>
+        <p class="gSecSub">Install it, take the tour, and know what the AI may touch.</p>
+      </div>
+      <ul class="lRefs" id="lStart"></ul>
+    </section>
+
+    <section class="gSec" id="projects" aria-labelledby="lProjH">
+      <div class="gSecHead">
+        <h2 id="lProjH">Projects</h2>
+        <p class="gSecSub">Each one opens its page: the finished piece in 3D, what to print in what order, what to buy, and the written guide.</p>
+      </div>
+      <div class="lChips" id="lChips" role="group" aria-label="Show one category"></div>
+      <div class="lGrid" id="lProjects"></div>
+    </section>
+
+    <section class="gSec" id="knowledge" aria-labelledby="lKnowH">
+      <div class="gSecHead">
+        <h2 id="lKnowH">Know-how</h2>
+        <p class="gSecSub">Short articles, in reading order. The numbers in them are the ones Model &amp; Print designs with.</p>
+      </div>
+      <div class="lGrid lArts" id="lArticles"></div>
+    </section>
+
+    <section class="gSec" id="sources" aria-labelledby="lRefH">
+      <div class="gSecHead">
+        <h2 id="lRefH">Sources and working notes</h2>
+        <p class="gSecSub">The research the articles are built from, with every outside source linked.</p>
+      </div>
+      <ul class="lRefs" id="lRefs"></ul>
+    </section>
+
+    <section class="gSec" id="contribute" aria-labelledby="lConH">
+      <div class="gSecHead">
+        <h2 id="lConH">Add to it</h2>
+        <p class="gSecSub">A project or an article is a few plain files. Two things are asked of every one.</p>
+      </div>
+      <ul class="lAsk">
+        <li><b>A project</b> ships a small test piece cut from the real shape, and passes the print check before it is listed.</li>
+        <li><b>An article</b> names the source of every number, and says whether a print has confirmed it.</li>
+      </ul>
+      <p class="lConLink" id="lConLink" hidden><a id="lConA">How to contribute</a></p>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="js/library.js"></script>
+</body>
+</html>

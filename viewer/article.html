@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library · Model &amp; Print</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body class="guide lib">
+
+<header class="gTop">
+  <a class="gLogo" href="library.html"><img src="logo-light.svg" alt="Model &amp; Print" width="153" height="22"></a>
+  <a class="gBack" href="library.html">← Library</a>
+  <span class="gCrumb" id="aCrumb">Know-how</span>
+</header>
+
+<main class="gMain" id="aMain" aria-busy="true">
+  <section class="aHead">
+    <div class="gCat" id="aKind"></div>
+    <h1 id="aTitle">Loading…</h1>
+    <p class="gBlurb" id="aSummary"></p>
+    <div class="aTags" id="aTags"></div>
+  </section>
+
+  <section class="gSec gDocSec">
+    <div class="gDocWrap">
+      <nav class="gToc" id="aToc" aria-label="On this page"></nav>
+      <div class="aBody">
+        <article class="gDoc" id="aDoc"></article>
+        <aside class="aSources" id="aSources" aria-labelledby="aSrcH" hidden>
+          <h2 id="aSrcH">Where this comes from</h2>
+          <ul id="aSrcList"></ul>
+          <p class="aNote" id="aNote"></p>
+        </aside>
+        <nav class="aNav" id="aNav" aria-label="More articles" hidden></nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="js/article.js"></script>
+</body>
+</html>

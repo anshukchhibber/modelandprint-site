@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print guide · Model &amp; Print</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body class="guide">
+
+<header class="gTop">
+  <a class="gLogo" href="library.html"><img src="logo-light.svg" alt="Model &amp; Print" width="153" height="22"></a>
+  <a class="gBack" id="gBack" href="./">← Workshop</a>
+  <a class="gLib" id="gLib" href="library.html">Library</a>
+  <span class="gCrumb">Print guide</span>
+  <a class="gOpen" id="gOpen" href="./">Open in the workshop</a>
+</header>
+
+<main class="gMain" id="gMain" aria-busy="true">
+  <section class="gHero">
+    <div class="gIntro">
+      <div class="gCat" id="gCat"></div>
+      <h1 id="gTitle">Loading…</h1>
+      <p class="gBlurb" id="gBlurb"></p>
+      <p class="gCopied" id="gCopied" hidden></p>
+      <div class="gBadges" id="gBadges"></div>
+      <div class="gTiles" id="gTiles"></div>
+      <!-- the material each kind of piece prints in, and why (Stage M) -->
+      <ul class="gMats" id="gMats"></ul>
+    </div>
+    <figure class="gStage" id="gStage">
+      <canvas id="gCanvas" aria-label="The finished piece in 3D - drag to turn it"></canvas>
+      <figcaption class="gHint" id="gHint">drag to turn · hover a piece</figcaption>
+      <div class="gTag" id="gTag" role="status"></div>
+    </figure>
+  </section>
+
+  <section class="gSec" id="gPiecesSec" aria-labelledby="gPiecesH">
+    <div class="gSecHead">
+      <h2 id="gPiecesH">What you'll print</h2>
+      <p class="gSecSub" id="gPiecesSub"></p>
+    </div>
+    <ol class="gPieces" id="gPieces"></ol>
+  </section>
+
+  <section class="gSec" id="gBuySec" aria-labelledby="gBuyH" hidden>
+    <div class="gSecHead">
+      <h2 id="gBuyH">What to buy</h2>
+      <p class="gSecSub">The parts that are not printed — already chosen, with the reason for each.</p>
+    </div>
+    <ul class="gBuy" id="gBuy"></ul>
+    <ul class="gSafety" id="gSafety"></ul>
+  </section>
+
+  <section class="gSec" id="gRefsSec" aria-labelledby="gRefsH" hidden>
+    <div class="gSecHead">
+      <h2 id="gRefsH">Made from your references</h2>
+      <p class="gSecSub">What it was made from, and what it must meet of each number - measured on the print files, not claimed.</p>
+    </div>
+    <ul class="gReqs" id="gReqs"></ul>
+    <ul class="gLikes" id="gLikes"></ul>
+    <ul class="gMadeFrom" id="gMadeFrom"></ul>
+  </section>
+
+  <section class="gSec" id="gSettingsSec" aria-labelledby="gSettingsH">
+    <div class="gSecHead">
+      <h2 id="gSettingsH">Print settings</h2>
+      <p class="gSecSub">What the Print button loads into Bambu Studio — already set up, nothing to tweak.</p>
+    </div>
+    <dl class="gSettings" id="gSettings"></dl>
+  </section>
+
+  <section class="gSec" id="brief" aria-labelledby="gBriefH" hidden>
+    <div class="gSecHead">
+      <h2 id="gBriefH">Design brief</h2>
+      <p class="gSecSub">What this was designed for — written with the AI before any modelling.</p>
+    </div>
+    <article class="gDoc gBrief" id="gBrief"></article>
+  </section>
+
+  <!-- the SAME part for every guide (R3): written once here, never by hand per project -->
+  <section class="gSec" id="gWrong" aria-labelledby="gWrongH">
+    <div class="gSecHead">
+      <h2 id="gWrongH">If a print goes wrong</h2>
+      <p class="gSecSub">The four things that go wrong most, and what fixes each.</p>
+    </div>
+    <dl class="gSettings" id="gWrongList">
+      <dt>Corners lift off the plate</dt>
+      <dd>Add a brim (5 to 8 mm), wash the plate with warm water and dish soap, and keep drafts off the printer. Wide PETG pieces get a 5 mm brim from the Print button; peel it off after.</dd>
+      <dt>Strings and hairs between parts</dt>
+      <dd>Dry the PETG (65 C for 6 hours) before printing: damp filament strings. A little stringing is normal for PETG and cleans off with a lighter.</dd>
+      <dt>TPU will not feed</dt>
+      <dd>Feed TPU from the spool holder at the back of the printer, not the AMS, and keep the speed the TPU preset sets.</dd>
+      <dt>The first layer will not stick</dt>
+      <dd>Wash the plate, check it is the plate the print file expects (the Print card says which), and re-level if the first line is thin or not touching.</dd>
+    </dl>
+  </section>
+
+  <section class="gSec gDocSec" aria-labelledby="gDocH">
+    <div class="gSecHead"><h2 id="gDocH">The guide</h2></div>
+    <div class="gDocWrap">
+      <nav class="gToc" id="gToc" aria-label="Guide contents"></nav>
+      <article class="gDoc" id="gDoc"></article>
+    </div>
+  </section>
+</main>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js",
+               "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
+               "three/addons/loaders/STLLoader.js": "./vendor/STLLoader.js" } }
+</script>
+<script type="module" src="js/guide.js"></script>
+</body>
+</html>

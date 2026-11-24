@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // GitHub Pages sends this page, at the address asked for, whenever it has no
+  // page there - so its links start from the site's own root: this file's
+  // folder when it is opened by name, the project folder on a github.io
+  // address, else the domain's root. Before the stylesheet, so it follows.
+  (function () {
+    var p = location.pathname;
+    var root = /\/404\.html$/.test(p) ? p.replace(/404\.html$/, '')
+      : /\.github\.io$/.test(location.hostname) && p.split('/').length > 2 ? '/' + p.split('/')[1] + '/'
+      : '/';
+    var b = document.createElement('base');
+    b.href = root;
+    document.head.appendChild(b);
+  })();
+</script>
+<title>Page not found · Model &amp; Print</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="viewer/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><img src="viewer/logo-light.svg" alt="Model &amp; Print" width="167" height="24"></a>
+  <nav class="nav" aria-label="Site">
+    <a href="viewer/library.html">Library</a>
+    <a class="hide-s" href="viewer/library.html#knowledge">Know-how</a>
+    <a class="btn primary" href="get-the-app.html">Get the app</a>
+  </nav>
+</div></header>
+
+<main id="main" class="page">
+  <h1>This page is not here</h1>
+  <p class="lede">The address may be mistyped, or the page may have moved.</p>
+  <div class="acts">
+    <a class="btn primary" href="viewer/library.html">Browse the library</a>
+    <a class="btn ghost" href="./">Go to the front page</a>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a class="logo" href="./"><img src="viewer/logo-light.svg" alt="Model &amp; Print" width="139" height="20"></a>
+  <nav aria-label="More">
+    <a href="viewer/library.html">Library</a>
+    <a href="viewer/queue.html">Print queue</a>
+    <a href="get-the-app.html">Get the app</a>
+    <a href="licence.html">Licence</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
+</div></footer>
+</body>
+</html>
