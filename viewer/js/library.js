@@ -33,11 +33,11 @@ function takes(p) {
 // how far a project has been proven, in words: a green check says it prints,
 // only a print says it works
 function proof(p) {
-  // on a friend's copy, proven means proven HERE: their own print
+  // on another person's copy, proven means proven HERE: their own print
   if (p.proof === 'printed') return ['ok', p.proof_mine ? 'print-proven · your print' : 'print-proven'];
   if (p.status === 'pending') return ['muted', 'check pending'];
-  return ['muted', p.status === 'supports' ? 'checked in CAD · needs supports'
-    : 'checked in CAD · not printed yet'];
+  return ['muted', p.status === 'supports' ? 'needs supports · not printed yet'
+    : 'not printed yet'];
 }
 
 function projectCard(p) {

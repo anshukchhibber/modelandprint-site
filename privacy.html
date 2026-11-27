@@ -14,17 +14,18 @@
   <nav class="nav" aria-label="Site">
     <a href="viewer/library.html">Library</a>
     <a class="hide-s" href="viewer/library.html#knowledge">Know-how</a>
-    <a class="btn primary" href="get-the-app.html">Get the app</a>
+    <a class="hide-s" href="get-the-app.html">Get the app</a>
+    <a class="btn dark" href="get-the-app.html#access">Ask for access</a>
   </nav>
 </div></header>
 
 <main id="main" class="page">
   <h1>Privacy</h1>
-  <p class="lede">This website collects nothing about you.</p>
+  <p class="lede">This website collects nothing about you, unless you ask for access to the app.</p>
   <div class="facts">
     <div class="fact"><b>No cookies</b><span>Nothing is saved in your browser.</span></div>
     <div class="fact"><b>No tracking</b><span>No analytics, no visitor counts, no ads.</span></div>
-    <div class="fact"><b>No forms</b><span>There is nothing to fill in and no sign-in.</span></div>
+    <div class="fact"><b>One form</b><span>Asking for access sends your email and GitHub username, nothing else.</span></div>
   </div>
 
   <h2>Where the pages come from</h2>
@@ -34,6 +35,21 @@
     internet address when it sends you a page, and may keep it in its logs for security.
     That is covered by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub&rsquo;s
     privacy statement</a>.</p>
+
+  <h2 id="sign-up">Asking for access</h2>
+  <p>The access form sends the email and the GitHub username or link you type to Formspree, the form service this site uses. Formspree passes them on to Model &amp; Print by email and keeps its own copy, under <a href="https://formspree.io/legal/privacy-policy/">Formspree&rsquo;s privacy policy</a>. Nothing else about you is sent: no cookie, no tracking.</p>
+  <p>They are used for one thing: to invite your GitHub account to the app and help you set it up. They are not added to a newsletter, and they are never sold or shared.</p>
+  <p>Changed your mind? Ask for your address to be removed here, and it is deleted from the list.</p>
+  <form class="signup" id="remove" action="https://formspree.io/f/meagpndv" method="post" data-signup="remove">
+    <label class="" for="remove-email">The email you signed up with</label>
+      <input id="remove-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="">
+    <div class="row"><button type="submit" class="btn primary">Remove my email</button></div>
+    <input type="hidden" name="_subject" value="Remove request: Model &amp; Print">
+    <input type="hidden" name="from" value="remove">
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+    <p class="hint">Your address is deleted from the list, and you get no invitation.</p>
+    <p class="done" role="status" aria-live="polite"></p>
+  </form>
 
   <h2>Links to other sites</h2>
   <p>The guides and articles link the sources they use. Those sites have their own
@@ -46,15 +62,22 @@
 </main>
 
 <footer class="foot"><div class="wrap">
-  <a class="logo" href="./"><img src="viewer/logo-light.svg" alt="Model &amp; Print" width="139" height="20"></a>
-  <nav aria-label="More">
-    <a href="viewer/library.html">Library</a>
+  <div class="fBrand">
+    <a class="logo" href="./"><img src="img/logo-dark.svg" alt="Model &amp; Print" width="153" height="22"></a>
+    <p>Useful things for your 3D printer, without a design program.</p>
+  </div>
+  <nav aria-label="The library"><b>The library</b>
+    <a href="viewer/library.html">Every model</a>
+    <a href="viewer/library.html#knowledge">Know-how</a>
     <a href="viewer/queue.html">Print queue</a>
+  </nav>
+  <nav aria-label="Model &amp; Print"><b>Model &amp; Print</b>
     <a href="get-the-app.html">Get the app</a>
     <a href="licence.html">Licence</a>
     <a href="privacy.html">Privacy</a>
   </nav>
   <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
 </div></footer>
+<script src="signup.js" defer></script>
 </body>
 </html>

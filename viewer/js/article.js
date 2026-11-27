@@ -11,7 +11,7 @@ import { siteChrome } from './sitebar.js';
 const qs = new URLSearchParams(location.search);
 const kind = qs.get('ref') ? 'ref' : qs.get('audit') ? 'audit' : 'article';
 const slug = (qs.get('ref') || qs.get('audit') || qs.get('a') || '').toLowerCase();
-const KIND = { ref: ['Source document', 'Sources and working notes'],
+const KIND = { ref: ['Source document', 'Sources'],
                audit: ['Product review', 'How it scored against the product bar'],
                article: ['Know-how', 'Know-how'] }[kind];
 

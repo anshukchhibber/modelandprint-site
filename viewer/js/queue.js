@@ -5,7 +5,7 @@ import { siteChrome } from './sitebar.js';
 
 // The print queue (viewer/queue.html): every piece with what a print of it
 // showed. Test pieces nobody has printed come first - smallest first within
-// the owner's category order - then the results so far, then the full pieces.
+// the catalogue's category order - then the results so far, then the full pieces.
 // A result is recorded with one tap (POST /api/proof writes it next to the
 // design in customize.json); the exported page has no server, so there the
 // buttons are simply absent. Data: data/queue.json (src/library.py).
@@ -100,7 +100,7 @@ function render() {
     : 'Every test piece here has a result.';
   $('qTests').replaceChildren(...tests.map(row));
   $('qDoneSub').textContent = done.length
-    ? 'Newest first. A result counts only for the version that was printed.'
+    ? 'Newest first. A result counts only for the shape that was printed.'
     : 'Nothing recorded yet.';
   $('qDone').replaceChildren(...done.map(row));
   $('qRest').replaceChildren(...rest.slice(0, SHOWN).map(row));

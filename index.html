@@ -15,127 +15,177 @@
   <nav class="nav" aria-label="Site">
     <a href="viewer/library.html">Library</a>
     <a class="hide-s" href="viewer/library.html#knowledge">Know-how</a>
-    <a class="btn primary" href="get-the-app.html">Get the app</a>
+    <a class="hide-s" href="get-the-app.html">Get the app</a>
+    <a class="btn dark" href="get-the-app.html#access">Ask for access</a>
   </nav>
 </div></header>
 
 <main id="main">
   <section class="hero" aria-labelledby="heroH">
     <div class="wrap">
-      <div>
-        <p class="eyebrow">Early access</p>
-        <h1 id="heroH"><span>Describe it,</span> <span>shape it,</span> <span>print it.</span></h1>
-        <p class="lede">Model &amp; Print helps you make useful things on your own 3D printer
-          without learning a design program. Every model is a set of sizes you change
-          with sliders or plain words, and <b>every change is checked before you print it</b>.</p>
-        <div class="acts">
-          <a class="btn primary" href="viewer/library.html">Browse the library</a>
-          <a class="btn ghost" href="get-the-app.html">Get the app</a>
-        </div>
+      <div class="heroText">
+        <p class="eyebrow">3D printing, without the design program</p>
+        <h1 id="heroH">Describe it. Shape it. <em>Print it.</em></h1>
+        <p class="lede">Useful things for your own 3D printer. Change any size with a slider
+          or in plain words, and every change is checked before you print.</p>
+        <form class="signup inline" id="hero" action="https://formspree.io/f/meagpndv" method="post" data-signup="access">
+    <div class="row">
+      <label class="sr" for="hero-email">Your email</label>
+      <input id="hero-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email">
+      <label class="sr" for="hero-github">Your GitHub username or profile link</label>
+      <input id="hero-github" name="github" type="text" required maxlength="120" autocomplete="off" spellcheck="false" pattern="(https?://)?(www\.)?(github\.com/)?@?[A-Za-z0-9\-]{1,39}/?" title="A GitHub username, like octocat, or a link like github.com/octocat" placeholder="GitHub username">
+      <button type="submit" class="btn primary">Ask for access</button>
+    </div>
+    <input type="hidden" name="_subject" value="Access request: Model &amp; Print">
+    <input type="hidden" name="from" value="hero">
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+    <p class="done" role="status" aria-live="polite"></p>
+  </form>
+        <ul class="ticks">
+          <li>Free library, no account</li>
+          <li>Every change checked</li>
+          <li>Runs on your own computer</li>
+        </ul>
       </div>
-      <div class="mosaic" aria-label="Four models from the catalogue">
-        <a href="viewer/guide.html?project=Symbol%20wall%20art"><img src="viewer/data/thumb/symbol-wall-art.png" alt="Symbol wall art" width="360" height="360"><span>Symbol wall art</span></a>
-        <a href="viewer/guide.html?project=Lily%20pad%20coaster%20plant"><img src="viewer/data/thumb/lily-pad-coaster-plant.png" alt="Lily pad coaster plant" width="360" height="360"><span>Lily pad coaster plant</span></a>
-        <a href="viewer/guide.html?project=Watering%20jug"><img src="viewer/data/thumb/watering-jug.png" alt="Watering jug" width="360" height="360"><span>Watering jug</span></a>
-        <a href="viewer/guide.html?project=Marble%20maze"><img src="viewer/data/thumb/marble-maze.png" alt="Marble maze" width="360" height="360"><span>Marble maze</span></a>
+<a class="stage" href="viewer/guide.html?project=Symbol%20wall%20art" aria-label="Symbol wall art: its print guide"><img src="viewer/data/thumb/symbol-wall-art.png" alt="" width="360" height="360"><span class="chips"><span class="chip name">Symbol wall art</span><span class="chip num">1 h 52 m to 3 h 39 m · 61 to 136 g</span><span class="chip">8 pieces · test piece first</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Passes every check</span></span></a>
+    </div>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="howH">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="howH">Three steps. No design program.</h2>
+      <ol class="steps">
+        <li><span class="n">01</span><h3>Describe it</h3>
+          <p>Say what you need in your own words, or start from a model in the library.
+            A photo or a measurement helps.</p></li>
+        <li><span class="n">02</span><h3>Shape it</h3>
+          <p>Every size has its own slider: the width, the height, the thickness of a handle.
+            Or ask, like &ldquo;make the handle wider&rdquo;. Each change is checked: one solid
+            piece, it fits your printer, nothing hangs in mid-air.</p></li>
+        <li><span class="n">03</span><h3>Print it</h3>
+          <p>Open it in Bambu Studio with the settings already chosen. Print the small test
+            piece first: a few grams that show the fit is right.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="catalogue" aria-labelledby="catH">
+    <div class="wrap">
+      <div class="secHead">
+        <div>
+          <p class="eyebrow">The library</p>
+          <h2 id="catH">Start from a finished model.</h2>
+        </div>
+        <p>36 models, each with a print guide: what to print first, how long it
+          takes, how much plastic it uses, and what to buy.</p>
+      </div>
+      <div class="cards">
+        <a class="card" href="viewer/guide.html?project=Marble%20maze"><span class="pic"><img src="viewer/data/thumb/marble-maze.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Marble maze</span><span class="blurb">A tilt maze worked with the palms</span><span class="nums">22 h 24 m · 703 g</span></a>
+        <a class="card" href="viewer/guide.html?project=Dice%20tower"><span class="pic"><img src="viewer/data/thumb/dice-tower.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Dice tower</span><span class="blurb">Drop the dice in, read them in the tray</span><span class="nums">1 h 35 m to 7 h 15 m · 70 to 324 g</span></a>
+        <a class="card" href="viewer/guide.html?project=Big-grip%20checkers"><span class="pic"><img src="viewer/data/thumb/big-grip-checkers.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Big-grip checkers</span><span class="blurb">Checkers a weak hand can play</span><span class="nums">9 h 08 m · 375 g</span></a>
+      </div>
+      <div class="after">
+        <a class="arrow" href="viewer/library.html#projects">See all 36 models</a>
+        <a class="arrow" href="viewer/library.html#knowledge">Read the 13 short guides to printing well</a>
+      </div>
+      <p class="honest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>
+        <path d="M12 8v5M12 16.5v.01"/></svg><span>Every model here has been through Model &amp; Print&rsquo;s checks, which say whether it will print. None has a recorded real print yet, so each guide says &ldquo;not printed yet&rdquo;. Print the small test piece first: it is the cheapest way to find out.</span></p>
+    </div>
+  </section>
+
+  <section class="night" aria-labelledby="nightH">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">The app</p>
+        <h2 id="nightH">Change it in plain words.</h2>
+        <p class="lede">Ask for &ldquo;a little taller&rdquo; or &ldquo;room for a bigger
+          phone&rdquo;. The model is rebuilt, checked again, and you keep it only if you like
+          it. Every step can be undone.</p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <p class="say">Make the base a little wider</p>
+        <div class="knob"><span>Base width</span><b>140 mm</b><i style="--v:.62"></i></div>
+        <div class="knob"><span>Height</span><b>210 mm</b><i style="--v:.48"></i></div>
+        <div class="knob"><span>Wall</span><b>2.4 mm</b><i style="--v:.3"></i></div>
+        <p class="checked"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          Checked: one solid piece, fits the plate, no supports</p>
       </div>
     </div>
   </section>
 
-  <div class="wrap">
-    <section class="sec" id="how" aria-labelledby="howH">
-      <div class="secHead">
-        <h2 id="howH">How it works</h2>
-        <p>Four steps from an idea to a print you can trust.</p>
+  <section class="sec" id="faq" aria-labelledby="faqH">
+    <div class="wrap faq">
+      <div>
+        <p class="eyebrow">Questions</p>
+        <h2 id="faqH">Questions, answered.</h2>
       </div>
-      <ol class="steps">
-        <li class="step"><span class="n">01</span><h3>Describe it</h3>
-          <p>Say what you need in your own words, or pick a model from the library.
-            A photo or a measurement helps.</p></li>
-        <li class="step"><span class="n">02</span><h3>Shape it</h3>
-          <p>Every size has its own slider: the width, the height, the thickness of a
-            handle. Or ask in plain words, like &ldquo;make the handle wider&rdquo;.</p></li>
-        <li class="step"><span class="n">03</span><h3>Check it</h3>
-          <p>Each change is checked before you see it: one solid piece, it fits on your
-            printer, and nothing hangs in mid-air, or it says where it needs support.</p></li>
-        <li class="step"><span class="n">04</span><h3>Print it</h3>
-          <p>Open it in Bambu Studio with the settings already chosen, or download the
-            file. Print the small test piece first: a few grams that show the fit is right.</p></li>
-      </ol>
-    </section>
+      <div class="qa">
+        <details><summary>Do I need to know 3D design?</summary>
+          <p>No. Every model is a set of sizes with a slider each, and you can ask for a
+            change in plain words. You never draw anything.</p></details>
+        <details><summary>Which printers does it work with?</summary>
+          <p>The print settings are made for Bambu Lab printers with a 256&nbsp;mm plate
+            (P2S, X1, P1, A1). Other printers work too: the checks follow your printer&rsquo;s
+            plate, and any slicer can open the plain model file.</p></details>
+        <details><summary>Does it cost anything?</summary>
+          <p>The library, the 3D views and the print guides are free to use, with no account.
+            The app is in early access, by invitation.</p></details>
+        <details><summary>Do I need an AI plan?</summary>
+          <p>Only for the AI parts: starting a new idea in plain words, and asking for a
+            change. The library, every slider, the checks and the print files work without
+            one. <a href="get-the-app.html">What the app needs</a></p></details>
+        <details><summary>Have these models been printed?</summary>
+          <p>Every model here has been through Model &amp; Print&rsquo;s checks, which say whether it will print. None has a recorded real print yet, so each guide says &ldquo;not printed yet&rdquo;. Print the small test piece first: it is the cheapest way to find out.</p></details>
+        <details><summary>Why do you ask for my GitHub username?</summary>
+          <p>The app is shared through GitHub, so the invitation goes to your GitHub account.
+            A free account is enough. Your email and username are used only to invite you and
+            help you set up: no newsletter, never sold or shared.
+            <a href="privacy.html#sign-up">Privacy</a></p></details>
+      </div>
+    </div>
+  </section>
 
-    <section class="sec" id="catalogue" aria-labelledby="catH">
-      <div class="secHead">
-        <h2 id="catH">From the catalogue</h2>
-        <p>37 projects, each with a print guide: what to print in what order,
-          how long it takes, how much plastic it uses, and what to buy.</p>
+  <section class="cta" aria-labelledby="ctaH">
+    <div class="wrap">
+      <h2 id="ctaH">Make your own.</h2>
+      <div>
+        <p>The app runs on your own computer. Early access: ask for an invitation.</p>
+        <form class="signup inline" id="band" action="https://formspree.io/f/meagpndv" method="post" data-signup="access">
+    <div class="row">
+      <label class="sr" for="band-email">Your email</label>
+      <input id="band-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email">
+      <label class="sr" for="band-github">Your GitHub username or profile link</label>
+      <input id="band-github" name="github" type="text" required maxlength="120" autocomplete="off" spellcheck="false" pattern="(https?://)?(www\.)?(github\.com/)?@?[A-Za-z0-9\-]{1,39}/?" title="A GitHub username, like octocat, or a link like github.com/octocat" placeholder="GitHub username">
+      <button type="submit" class="btn primary">Ask for access</button>
+    </div>
+    <input type="hidden" name="_subject" value="Access request: Model &amp; Print">
+    <input type="hidden" name="from" value="band">
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+    <p class="done" role="status" aria-live="polite"></p>
+  </form>
       </div>
-      <div class="cards">
-        <a class="card" href="viewer/guide.html?project=Symbol%20wall%20art"><div class="pic"><img src="viewer/data/thumb/symbol-wall-art.png" alt="" loading="lazy" width="360" height="360"></div><div class="body"><span class="cat">Religious decor</span><span class="name">Symbol wall art</span><span class="blurb">Halo-lit wall symbols from several traditions, in the Om&#x27;s family. Each is one dark piece that stands off the wall on its own posts and floats in the glow of an LED strip inside.</span><span class="nums">1 h 52 m to 3 h 39 m · 61 to 136 g</span></div></a>
-        <a class="card" href="viewer/guide.html?project=Lily%20pad%20coaster%20plant"><div class="pic"><img src="viewer/data/thumb/lily-pad-coaster-plant.png" alt="" loading="lazy" width="360" height="360"></div><div class="body"><span class="cat">Home &amp; bathroom</span><span class="name">Lily pad coaster plant</span><span class="blurb">Water-lily plant whose six pads lift off as drink coasters — spiral trunk, self-centring collars, lotus bud (PETG).</span><span class="nums">9 h 42 m · 305 g</span></div></a>
-        <a class="card" href="viewer/guide.html?project=Watering%20jug"><div class="pic"><img src="viewer/data/thumb/watering-jug.png" alt="" loading="lazy" width="360" height="360"></div><div class="body"><span class="cat">Home &amp; bathroom</span><span class="name">Watering jug</span><span class="blurb">2 L indoor watering jug in five surface styles. Cold water only; about 2.4 kg when full.</span><span class="nums">7 h 12 m to 17 h 50 m · 333 to 441 g</span></div></a>
-        <a class="card" href="viewer/guide.html?project=Marble%20maze"><div class="pic"><img src="viewer/data/thumb/marble-maze.png" alt="" loading="lazy" width="360" height="360"></div><div class="body"><span class="cat">Exercise &amp; rehab</span><span class="name">Marble maze</span><span class="blurb">A tabletop tilt maze: the tray rests on a rocking cradle and is tilted by pressing two palm rests, so nothing is gripped or held in the air. Four drop-in maze plates; the marble lives in a lidded garage that opens into the maze and is never picked up. A game, not a treatment. Small part: one 16 mm glass marble — keep it away from children under three and from pets.</span><span class="nums">22 h 24 m · 703 g</span></div></a>
-        <a class="card" href="viewer/guide.html?project=Big-grip%20checkers"><div class="pic"><img src="viewer/data/thumb/big-grip-checkers.png" alt="" loading="lazy" width="360" height="360"></div><div class="body"><span class="cat">Exercise &amp; rehab</span><span class="name">Big-grip checkers</span><span class="blurb">Checkers a weak hand can play: waisted grip pieces, recessed squares, drop-on kings.</span><span class="nums">9 h 08 m · 375 g</span></div></a>
-        <a class="card" href="viewer/guide.html?project=Peg%20board"><div class="pic"><img src="viewer/data/thumb/peg-board.png" alt="" loading="lazy" width="360" height="360"></div><div class="body"><span class="cat">Exercise &amp; rehab</span><span class="name">Peg board</span><span class="blurb">A nine-hole peg board on the published layout, built as a kit that stays put and keeps count: four rubber feet, soft edges, and a rack under a sliding lid with a cradle for each of its ten pegs. Time yourself and follow your own scores. A practice aid, not a diagnosis. Checked in CAD only, nothing printed yet.</span><span class="nums">5 h 41 m · 186 g</span></div></a>
-      </div>
-      <p class="more"><a href="viewer/library.html#projects">See all 37 projects</a></p>
-    </section>
-
-    <section class="sec" id="library" aria-labelledby="libH">
-      <div class="secHead">
-        <h2 id="libH">The library and the guides</h2>
-        <p>Free to read: the models in 3D, the print guides, and the know-how behind them.</p>
-      </div>
-      <div class="shelves">
-        <a class="shelf" href="viewer/library.html#projects"><span class="big">37</span>
-          <h3>Print guides</h3>
-          <p>Every project in 3D, its pieces in print order, the real print time and
-            plastic, and the parts to buy.</p><span class="go">Open the guides</span></a>
-        <a class="shelf" href="viewer/library.html#knowledge"><span class="big">13</span>
-          <h3>Know-how</h3>
-          <p>Short articles: which plastic to use, how tight a fit should be, how to make a
-            part strong, what to do when a print fails.</p><span class="go">Read the articles</span></a>
-        <a class="shelf" href="viewer/queue.html"><span class="big">49</span>
-          <h3>Test pieces</h3>
-          <p>The small prints that check a fit before the big one, smallest
-            first.</p><span class="go">See the print queue</span></a>
-      </div>
-    </section>
-
-    <section class="sec" id="honest" aria-labelledby="honH">
-      <div class="honest">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
-        <div>
-          <h3 id="honH">Checked on screen, not yet in your hands</h3>
-          <p>Every model here has been through Model &amp; Print&rsquo;s checks, which say whether it will print. None has a recorded real print of its current shape yet, so each guide says &ldquo;not printed yet&rdquo;. Print the small test piece first: it is the cheapest way to find out.</p>
-        </div>
-      </div>
-
-      <div class="cta">
-        <div>
-          <h2>Make your own with the app</h2>
-          <p>Model &amp; Print runs on your own computer. The library, the sliders and the
-            checks work on their own; the AI helps with new ideas if you have a Claude plan.
-            Early access, by invitation for now.</p>
-        </div>
-        <a class="btn primary" href="get-the-app.html">Get the app</a>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot"><div class="wrap">
-  <a class="logo" href="./"><img src="viewer/logo-light.svg" alt="Model &amp; Print" width="139" height="20"></a>
-  <nav aria-label="More">
-    <a href="viewer/library.html">Library</a>
+  <div class="fBrand">
+    <a class="logo" href="./"><img src="img/logo-dark.svg" alt="Model &amp; Print" width="153" height="22"></a>
+    <p>Useful things for your 3D printer, without a design program.</p>
+  </div>
+  <nav aria-label="The library"><b>The library</b>
+    <a href="viewer/library.html">Every model</a>
+    <a href="viewer/library.html#knowledge">Know-how</a>
     <a href="viewer/queue.html">Print queue</a>
+  </nav>
+  <nav aria-label="Model &amp; Print"><b>Model &amp; Print</b>
     <a href="get-the-app.html">Get the app</a>
     <a href="licence.html">Licence</a>
     <a href="privacy.html">Privacy</a>
   </nav>
   <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
 </div></footer>
+<script src="signup.js" defer></script>
 </body>
 </html>

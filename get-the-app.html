@@ -15,7 +15,8 @@
   <nav class="nav" aria-label="Site">
     <a href="viewer/library.html">Library</a>
     <a class="hide-s" href="viewer/library.html#knowledge">Know-how</a>
-    <a class="btn primary" href="get-the-app.html">Get the app</a>
+    <a class="hide-s" href="get-the-app.html">Get the app</a>
+    <a class="btn dark" href="get-the-app.html#access">Ask for access</a>
   </nav>
 </div></header>
 
@@ -25,9 +26,20 @@
     your web browser. Your models, your photos and your settings stay on your computer.</p>
   <p class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-    Early access - by invitation for now</p>
-  <p>The app is being tried by a small group before it opens to everyone. There is no
-    sign-up list yet. When there is, this page will say how to join.</p>
+    Early access, by invitation</p>
+  <p>The app is shared with a small group, by invitation. Leave your email and GitHub username, and you are invited when there is room.</p>
+  <form class="signup" id="access" action="https://formspree.io/f/meagpndv" method="post" data-signup="access">
+    <label class="" for="access-email">Your email</label>
+      <input id="access-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="">
+      <label class="" for="access-github">Your GitHub username or profile link</label>
+      <input id="access-github" name="github" type="text" required maxlength="120" autocomplete="off" spellcheck="false" pattern="(https?://)?(www\.)?(github\.com/)?@?[A-Za-z0-9\-]{1,39}/?" title="A GitHub username, like octocat, or a link like github.com/octocat" placeholder="octocat or github.com/octocat">
+    <div class="row"><button type="submit" class="btn primary">Ask for access</button></div>
+    <input type="hidden" name="_subject" value="Access request: Model &amp; Print">
+    <input type="hidden" name="from" value="access">
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+    <p class="hint">The app is shared through GitHub, so your invitation goes to that account (no account yet? It is free at <a href="https://github.com/signup">github.com</a>). Both are used only to invite you and help you set up: no newsletter, never sold or shared. <a href="privacy.html#sign-up">How they are kept</a></p>
+    <p class="done" role="status" aria-live="polite"></p>
+  </form>
 
   <h2>What you need</h2>
   <ul class="needs">
@@ -68,15 +80,22 @@
 </main>
 
 <footer class="foot"><div class="wrap">
-  <a class="logo" href="./"><img src="viewer/logo-light.svg" alt="Model &amp; Print" width="139" height="20"></a>
-  <nav aria-label="More">
-    <a href="viewer/library.html">Library</a>
+  <div class="fBrand">
+    <a class="logo" href="./"><img src="img/logo-dark.svg" alt="Model &amp; Print" width="153" height="22"></a>
+    <p>Useful things for your 3D printer, without a design program.</p>
+  </div>
+  <nav aria-label="The library"><b>The library</b>
+    <a href="viewer/library.html">Every model</a>
+    <a href="viewer/library.html#knowledge">Know-how</a>
     <a href="viewer/queue.html">Print queue</a>
+  </nav>
+  <nav aria-label="Model &amp; Print"><b>Model &amp; Print</b>
     <a href="get-the-app.html">Get the app</a>
     <a href="licence.html">Licence</a>
     <a href="privacy.html">Privacy</a>
   </nav>
   <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
 </div></footer>
+<script src="signup.js" defer></script>
 </body>
 </html>

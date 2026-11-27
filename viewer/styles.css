@@ -772,7 +772,7 @@ body.drafting #phaseRail { flex: 1 1 auto; }
                                                     border-color: var(--phase); }
 
 /* --- Scope: a notebook, not a workbench --- */
-/* the conversation uses the room it has (2026-10-29, owner: "the
+/* the conversation uses the room it has (2026-10-29, from a test: "the
    conversation box isn't fully widescreen"): the column grows with the
    window, the brief keeps a readable width, a message keeps a readable
    line length inside it */
@@ -1045,7 +1045,7 @@ body.briefPop #briefPanel { display: flex; z-index: 30;
   max-height: calc(100vh - var(--top-h) - 30px); }
 body.phase-concepts #briefCTA { display: none; }
 
-/* The page turns when the brief is written (J3, owner's test OT-1): the brief
+/* The page turns when the brief is written (J3, test note OT-1): the brief
    takes the main area with the next step's button on it, the conversation
    narrows to the side and stays open for changes. --brief-w is the one
    number the dock's width follows. */
@@ -2140,7 +2140,7 @@ body.drafting #editHead { display: none !important; }
   .msg { max-width: 100%; }
 }
 
-/* ---- this copy (friends spec): the AI not installed here, a pulled update
+/* ---- this copy (the shared-copy spec): the AI not installed here, a pulled update
    under the person's own values, a history row from before an update, the
    printer's bed ---- */
 .aiOff { margin: 8px 0 0; padding: 8px 12px; border-radius: var(--r);
