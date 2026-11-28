@@ -38,7 +38,7 @@
   var tp = new Toolpath($(".hwBuild canvas"), { tilt: 22, fit: .8, spin: .18 });
   var tiles = [].map.call($$(".hwTile"), function (t) {
     return { el: t, f: t.getAttribute("data-f"),
-             tp: new Toolpath(t.querySelector("canvas"), { tilt: 20, fit: .9, plate: false, spin: .3 }) };
+             tp: new Toolpath(t.querySelector("canvas"), { tilt: 20, fit: .9, plate: false, spin: .3, fps: 15 }) };
   });
   var say = $(".hwSay .t"), ask = $(".hwAsk"), reply = $(".hwReply"), tileBox = $(".hwTiles"),
       log = $(".hwLog"), checks = $$(".hwChecks li"), litres = $(".hwChecks .l"),
@@ -55,7 +55,7 @@
     var t0 = performance.now();
     return new Promise(function (done) {
       (function step(now) {
-        var k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        var k = Math.max(0, Math.min(1, (now - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         setTwist(a + (b - a) * e);
         if (k < 1) requestAnimationFrame(step); else done();
       })(t0);
@@ -71,13 +71,20 @@
     var sk = await Promise.all(tiles.map(function (t) { return Toolpath.load(t.f); }));
     var model = jugs[0];
     setLitres(model);
-    if (R) {
-      rail("check"); scene("hwBuild");
-      tp.model = model; tp.progress = 1; tp.angle = -.45; tp.draw();
-      log.textContent = "Checked";
-      checks.forEach(function (c) { on(c, true); }); on(file, true);
-      return;
-    }
+    // first, one still picture: the finished, checked model. It plays from
+    // the start on the visitor's first sign of life (a move, a scroll, a
+    // touch, a key) - never on its own, so a page nobody is looking at
+    // draws nothing - and under reduced motion it stays still.
+    rail("check"); scene("hwBuild");
+    tp.model = model; tp.progress = 1; tp.angle = -.45; tp.draw();
+    log.textContent = "Checked";
+    checks.forEach(function (c) { on(c, true); }); on(file, true);
+    if (R) return;
+    await new Promise(function (go) {
+      var evs = ["pointermove", "scroll", "touchstart", "keydown"];
+      function wake() { evs.forEach(function (t) { removeEventListener(t, wake); }); go(); }
+      evs.forEach(function (t) { addEventListener(t, wake, { passive: true }); });
+    });
     for (;;) {
       say.textContent = ""; on(ask, false); on(reply, false);
       tileBox.classList.remove("picked"); tiles.forEach(function (t) { t.el.classList.remove("pick"); });

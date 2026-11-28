@@ -65,6 +65,23 @@ a.gBadge:hover { border-color: var(--tx2); }
           background: radial-gradient(60% 55% at 50% 62%, var(--stage-glow), transparent 70%),
                       var(--stage-bg); }
 .gStage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+/* the website's light preview: the piece drawn as its print layers, and the
+   button that loads the real 3D view (guide.js lightStage) */
+.gStage .gSketch { position: absolute; inset: 0; pointer-events: none; }
+.gOpen3d { position: absolute; right: 14px; bottom: 14px; min-height: 40px; padding: 9px 16px;
+           border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22);
+           background: rgba(11, 13, 23, .78); color: #fff; font: 600 var(--fs-s)/1.2 var(--font-text);
+           cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.gOpen3d:hover { background: rgba(81, 99, 247, .85); }
+.gOpen3d:disabled { opacity: .7; cursor: default; }
+.gStage.light .gHint { left: 16px; transform: none; bottom: 22px; }
+/* the piece's picture while the 3D files download (guide.js initScene) */
+.gPoster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+           pointer-events: none; }
+/* a page fills in at once, never in jumps: its main area stays unseen while
+   it is busy loading (PageSpeed found the guide moving by 0.7-0.9, the
+   library by 0.4); the bar above it shows at once */
+#gMain[aria-busy="true"], #lMain[aria-busy="true"] { visibility: hidden; }
 .gHint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
          color: var(--tx3); font-size: var(--fs-xs); pointer-events: none;
          transition: opacity .4s; }

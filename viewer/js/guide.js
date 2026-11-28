@@ -1,7 +1,5 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { renderMarkdown } from './markdown.js';
+import './toolpath.js';                     // window.Toolpath: the light preview's drawing
 import { fmtTime, money as moneyOf } from './making.js';
 import { baseOf, getJSON, linker, pageRail, slugOf } from './links.js';
 import { siteChrome } from './sitebar.js';
@@ -107,11 +105,19 @@ function renderIntro(g) {
                ['Print time', ss.length ? `${fmtTime(Math.min(...ss))}–${fmtTime(Math.max(...ss))}` : '—', 'per option'],
                ['Filament', gs.length ? `${Math.min(...gs).toFixed(0)}–${Math.max(...gs).toFixed(0)} g` : '—', real[0] ? real[0].material : '']);
   } else {
-    const mats = [...new Set(real.map(p => p.material))].join(' + ');
+    // an extra (the maze's other plates) is listed, never counted
+    const extra = g.not_counted || [];
+    const counted = real.filter(p => !extra.includes(p.key));
+    const mats = [...new Set(counted.map(p => p.material))].join(' + ');
+    const kg = [...new Set(counted.map(p => (g.per_kg || {})[p.material]).filter(v => v != null))];
+    const basis = kg.length ? `filament at ${CUR} ${Math.min(...kg)}${kg.length > 1 ? '–' + Math.max(...kg) : ''} a kg`
+                            : 'filament at your price';
+    const extras = real.length - counted.length;
     tiles.push(['Print time', t ? fmtTime(t.sec) : '—', 'all pieces, back to back'],
                ['Filament', t ? `${t.g.toFixed(0)} g` : '—', mats],
-               ['Cost', t ? money(t.cost) : '—', 'filament at your price'],
-               ['Pieces', t ? `${t.pieces}` : `${real.length}`, g.overview.kind === 'kit' ? 'in the kit' : 'to assemble']);
+               ['Cost', t ? money(t.cost) : '—', basis],
+               ['Pieces', t ? `${t.pieces}` : `${counted.length}`,
+                (g.overview.kind === 'kit' ? 'in the kit' : 'to assemble') + (extras ? ` · +${extras} extra` : '')]);
   }
   // a lineup is pick-one: the size is one option's, never the row's (EF, L3: the jug read 801 mm)
   const one = g.overview.kind === 'lineup' && g.overview.each;
@@ -285,8 +291,11 @@ function renderDoc(g) {
 }
 
 // ---- the finished piece in 3D ---------------------------------------------------
+// The 3D library loads only when the 3D view is wanted: at once in the app,
+// on "Open in 3D" on the website (lightStage below) - 1.3 MB of code and the
+// print files are not fetched just to read a guide.
+let THREE, OrbitControls, STLLoader, raycaster;
 let scene, camera, renderer, controls, meshes = [], hotKey = null;
-const raycaster = new THREE.Raycaster();
 
 function highlight(key, fromScene) {
   hotKey = key;
@@ -310,9 +319,13 @@ function highlight(key, fromScene) {
 }
 
 async function initScene(g) {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  ({ STLLoader } = await import('three/addons/loaders/STLLoader.js'));
+  raycaster = new THREE.Raycaster();
   const canvas = $('gCanvas');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // a phone draws half the pixels of 2x
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(32, 1, 1, 20000);
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x20242c, 1.15));
@@ -325,16 +338,27 @@ async function initScene(g) {
   controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  controls.autoRotate = !still;
+  // the slow turn starts on the visitor's first sign of life (a move, a
+  // scroll, a touch, a key), not on its own: 3D drawn for 12 s at load kept
+  // a phone busy and cost the page its speed score (PageSpeed, 2026-11-27)
+  controls.autoRotate = false;
   controls.autoRotateSpeed = 0.6;
   controls.addEventListener('start', () => { controls.autoRotate = false; $('gHint').classList.add('off'); });
+
+  // the piece's picture stands in while its print files download (the
+  // watering jug's are 9 MB): the stage is never an empty box
+  const poster = new Image();
+  poster.className = 'gPoster'; poster.alt = ''; poster.decoding = 'async';
+  if (!$('gStage').classList.contains('light')) {   // the light preview stands in itself
+    poster.src = 'data/thumb/' + slugOf(project) + '.png';
+    $('gStage').prepend(poster);
+  }
 
   const loader = new STLLoader();
   const cache = new Map();
   await Promise.all([...new Set(g.overview.items.map(i => i.file))].map(async f => {
-    const res = await fetch('../stl/' + f);
-    if (res.ok) cache.set(f, loader.parse(await res.arrayBuffer()));
-  }));
+    cache.set(f, loader.parse(await stlBytes(f)));
+  }).map(p => p.catch(() => null)));
   for (const it of g.overview.items) {
     const geo = cache.get(it.file);
     if (!geo) continue;
@@ -397,7 +421,17 @@ async function initScene(g) {
   // itself (SPIN_MS), only while the view is on screen, then it holds still.
   const SPIN_MS = 12000;
   let raf = 0, needs = true, onScreen = true;
-  const spinEnd = performance.now() + SPIN_MS;   // by the clock, whatever the frame rate
+  let spinEnd = 0;                               // by the clock, whatever the frame rate
+  if (!still) {
+    const wake = () => {
+      ['pointermove', 'scroll', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, wake));
+      if (spinEnd || controls.autoRotate === null) return;
+      spinEnd = performance.now() + SPIN_MS;
+      controls.autoRotate = true;
+      draw();
+    };
+    ['pointermove', 'scroll', 'touchstart', 'keydown'].forEach(t => addEventListener(t, wake, { passive: true }));
+  }
   const frame = () => {
     raf = 0;
     if (controls.autoRotate && (performance.now() > spinEnd || !onScreen)) controls.autoRotate = false;
@@ -405,6 +439,7 @@ async function initScene(g) {
     if (needs || moved || controls.autoRotate) {
       renderer.render(scene, camera);
       needs = false;
+      if (poster.isConnected) poster.remove();
     }
     // ONE frame queued at a time: update() fires 'change' (-> draw) while
     // the camera moves, and two queued frames would double every frame
@@ -426,6 +461,66 @@ async function initScene(g) {
 // a redraw request (a hover tint, a resize); set once the scene exists
 let draw = () => {};
 
+// A print file's bytes for the 3D view. On the website each one also sits
+// gzipped beside itself (src/export_site.py): GitHub Pages sends an STL as
+// it is, and the browser unpacks the .gz in a third of the download.
+async function stlBytes(f) {
+  if (STATIC && window.DecompressionStream) {
+    const res = await fetch('../stl/' + f + '.gz');
+    if (res.ok) return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  const res = await fetch('../stl/' + f);
+  if (!res.ok) throw new Error(f + ': ' + res.status);
+  return res.arrayBuffer();
+}
+
+// The website's guide opens on a light preview: the piece drawn as its print
+// layers (data/layers/<slug>.json, a few dozen KB cut from the same overview
+// as its picture), still until the visitor's first sign of life, then it
+// prints itself once and holds still. "Open in 3D" loads the real view.
+async function lightStage(g) {
+  const st = $('gStage');
+  st.classList.add('light');
+  const sketch = h('canvas', { class: 'gSketch', 'aria-hidden': 'true' });
+  st.prepend(sketch);
+  const open = h('button', { class: 'gOpen3d', type: 'button', text: 'Open in 3D' });
+  st.append(open);
+  $('gHint').textContent = 'drawn from its print files';
+  const tp = new window.Toolpath(sketch, { tilt: 22, fit: .82, spin: .2, fps: 24 });
+  open.onclick = async () => {
+    open.disabled = true;
+    open.textContent = 'Opening 3D…';
+    try {
+      await initScene(g);
+      tp.turning = false;
+      sketch.remove();
+      open.remove();
+      st.classList.remove('light');
+      $('gHint').textContent = 'drag to turn · hover a piece';
+    } catch (e) {
+      console.warn('guide 3D:', e);
+      open.disabled = false;
+      open.textContent = 'Open in 3D';
+    }
+  };
+  try {
+    tp.model = await window.Toolpath.load('data/layers/' + slugOf(project) + '.json');
+  } catch (e) {
+    return;                                 // the button still opens the real view
+  }
+  tp.progress = 1; tp.angle = -.55; tp.draw();
+  if (window.Toolpath.reduce) return;
+  const evs = ['pointermove', 'scroll', 'touchstart', 'keydown'];
+  const wake = async () => {
+    evs.forEach(t => removeEventListener(t, wake));
+    if (!sketch.isConnected) return;
+    tp.progress = 0; tp.turning = true;
+    await tp.to('progress', 1, 2400, k => k);
+    setTimeout(() => { tp.turning = false; }, 2500);
+  };
+  evs.forEach(t => addEventListener(t, wake, { passive: true }));
+}
+
 async function main() {
   if (!project) { $('gTitle').textContent = 'No project chosen'; return; }
   let g;
@@ -435,6 +530,7 @@ async function main() {
   } catch (e) {
     $('gTitle').textContent = 'Could not load this guide';
     $('gBlurb').textContent = e.message;
+    $('gMain').removeAttribute('aria-busy');
     return;
   }
   if (g.project) project = g.project;   // an old name (meta.was) opens its new home
@@ -458,7 +554,8 @@ async function main() {
   }
   $('gMain').removeAttribute('aria-busy');
   document.body.classList.add('loaded');
-  initScene(g).catch(e => { console.warn('guide 3D:', e); $('gStage').hidden = true; });
+  if (STATIC) lightStage(g);
+  else initScene(g).catch(e => { console.warn('guide 3D:', e); $('gStage').hidden = true; });
 }
 
 main();

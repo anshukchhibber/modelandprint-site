@@ -7,7 +7,7 @@
    --tp-tip and --tp-plate on the canvas (site.css). */
 (function () {
   "use strict";
-  var DPR_MAX = 2;
+  var DPR_MAX = 1.5;           // sharp enough for thin lines; a phone draws half the pixels of 2x
   var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function rgb(c, fallback) {
@@ -64,6 +64,7 @@
     this.fit = opts.fit || .84;
     this.plate = opts.plate !== false;
     this.spin = opts.spin == null ? .35 : opts.spin;      // rad/s while turning
+    this.gap = 1000 / (opts.fps || 30);                   // ms between frames, at most
     this.model = null;         // what is drawn
     this.progress = 1;         // 0..1 of the layers printed
     this.angle = -0.4;
@@ -72,6 +73,7 @@
     this.turning = false;
     this.visible = true;
     this._tweens = 0;
+    this._drawn = 0;
     this._last = 0;
     this._raf = 0;
     this.colours();
@@ -120,7 +122,13 @@
   Toolpath.prototype._tick = function (t) {
     this._raf = 0;
     var dt = this._last ? Math.min(.05, (t - this._last) / 1000) : 0;
+    // at most about 30 frames a second: half the work, and the eye cannot tell
+    if (this._last && t - this._drawn < this.gap && (this.turning || this._tweens)) {
+      this._raf = requestAnimationFrame(this._loop);
+      return;
+    }
     this._last = t;
+    this._drawn = t;
     if (this.turning && !reduce) this.angle += this.spin * dt;
     this.draw();
     if ((this.turning || this._tweens) && this.visible && !document.hidden && !reduce) {
@@ -138,7 +146,7 @@
     return new Promise(function (done) {
       var t0 = performance.now();
       (function step(now) {
-        var k = Math.min(1, (now - t0) / ms);
+        var k = Math.max(0, Math.min(1, (now - t0) / ms));   // a frame can be stamped before t0
         self[prop] = from + (value - from) * ease(k);
         if (k < 1) requestAnimationFrame(step);
         else { self._tweens--; self.draw(); done(); }
@@ -147,6 +155,11 @@
     });
   };
 
+  /* One frame. Every finished layer goes into five paths - the far side, and
+     the near side in four steps of light (lit from the left, so each face of
+     the model reads as a band and a twist as a spiral) - stroked once each
+     with a colour that runs up the model's height. About a dozen strokes a
+     frame, however many layers: a slow phone keeps up. */
   Toolpath.prototype.draw = function () {
     var x = this.x, w = this.w, h = this.h, m = this.model;
     x.clearRect(0, 0, w, h);
@@ -156,7 +169,7 @@
     var s = Math.min(w * this.fit / (2 * m.R), h * this.fit / projH);
     var cx = w / 2, cy = h / 2 + (m.H * ce) * s / 2;
     var ca = Math.cos(this.angle), sa = Math.sin(this.angle);
-    var lo = this.lo, mid = this.mid, tip = this.tip, fl = this.flash;
+    var tip = this.tip, fl = this.flash;
     x.save();
     x.globalAlpha = this.alpha;
     x.lineJoin = "round"; x.lineCap = "round";
@@ -178,46 +191,56 @@
       x.stroke();
     }
 
+    var n = m.layers.length, done = this.progress * n, full = Math.min(n, Math.floor(done));
+    var part = done - Math.floor(done);
+    var back = new Path2D(), lit = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+    for (var li = 0; li < full; li++) addLayer(m.layers[li], Infinity, back, lit);
+    // the colour runs up the model: Lyons blue at the plate, the tip colour on top
+    var gy0 = cy + m.R * se * s, gy1 = cy - m.H * ce * s - m.R * se * s;
+    var grad = x.createLinearGradient(0, gy0, 0, gy1);
+    var stops = [[0, this.lo], [.7, this.mid], [1, tip]];
+    for (var k = 0; k < stops.length; k++) grad.addColorStop(stops[k][0], rgba(fl > 0 ? mix(stops[k][1], tip, fl) : stops[k][1], 1));
     x.globalCompositeOperation = "lighter";
-    var n = m.layers.length, done = this.progress * n, full = Math.floor(done), part = done - full;
-    var head = null;
-    for (var li = 0; li < Math.min(n, full + 1); li++) {
-      var frac = li < full ? 1 : part;
-      if (frac <= 0) continue;
-      var t = li / Math.max(1, n - 1);
-      var col = t < .7 ? mix(lo, mid, t / .7) : mix(mid, tip, (t - .7) / .3);
-      if (fl > 0) col = mix(col, tip, fl);
-      if (li === full) col = tip;
-      head = strokeLayer(m.layers[li], frac, col) || head;
-    }
-    // the nozzle: where the line is being laid right now
-    if (head && this.progress < 1) {
-      var r = 13, gl = x.createRadialGradient(head[0], head[1], 0, head[0], head[1], r);
-      gl.addColorStop(0, rgba(tip, .95)); gl.addColorStop(.25, rgba(tip, .45)); gl.addColorStop(1, rgba(tip, 0));
-      x.fillStyle = gl;
-      x.beginPath(); x.arc(head[0], head[1], r, 0, 7); x.fill();
+    x.strokeStyle = grad;
+    x.lineWidth = 1;
+    x.globalAlpha = this.alpha * (.2 + .2 * fl); x.stroke(back);
+    x.globalAlpha = this.alpha * (.06 + .1 * fl); x.lineWidth = 3.2; x.stroke(lit[3]);
+    x.lineWidth = 1.15;
+    for (k = 0; k < 4; k++) { x.globalAlpha = this.alpha * .95 * [.42, .62, .82, 1][k]; x.stroke(lit[k]); }
+
+    // the layer being laid now, in the tip colour, and the nozzle at its end
+    if (full < n && part > 0) {
+      var L = m.layers[full], total = 0;
+      for (k = 0; k < L.loops.length; k++) {
+        var lp = L.loops[k];
+        for (var q = 2; q <= lp.length; q += 2) {
+          var a = q % lp.length;
+          total += Math.hypot(lp[a] - lp[q - 2], lp[a + 1] - lp[q - 1]);
+        }
+      }
+      var b2 = new Path2D(), l2 = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      var head = addLayer(L, total * part, b2, l2);
+      x.strokeStyle = rgba(tip, 1); x.lineWidth = 1.15;
+      x.globalAlpha = this.alpha * .3; x.stroke(b2);
+      x.globalAlpha = this.alpha;
+      for (k = 0; k < 4; k++) x.stroke(l2[k]);
+      if (head) {
+        var r = 13, gl = x.createRadialGradient(head[0], head[1], 0, head[0], head[1], r);
+        gl.addColorStop(0, rgba(tip, .95)); gl.addColorStop(.25, rgba(tip, .45)); gl.addColorStop(1, rgba(tip, 0));
+        x.fillStyle = gl;
+        x.beginPath(); x.arc(head[0], head[1], r, 0, 7); x.fill();
+      }
     }
     x.restore();
 
-    function strokeLayer(L, frac, col) {
-      var total = 0, i, k, lp, last = null;
-      if (frac < 1) {
-        for (i = 0; i < L.loops.length; i++) {
-          lp = L.loops[i];
-          for (k = 2; k <= lp.length; k += 2) {
-            var a = k % lp.length;
-            total += Math.hypot(lp[a] - lp[k - 2], lp[a + 1] - lp[k - 1]);
-          }
-        }
-      }
-      var budget = frac < 1 ? total * frac : Infinity;
-      // the far side faint; the near side lit from the left, in four steps,
-      // so each face of the model reads as a band (and a twist as a spiral)
-      var back = new Path2D(), lit = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
-      for (i = 0; i < L.loops.length && budget > 0; i++) {
-        lp = L.loops[i];
+    // one layer's loops into the paths, up to `budget` mm of line; returns
+    // where the line ended (for the nozzle)
+    function addLayer(L, budget, back, lit) {
+      var last = null;
+      for (var i = 0; i < L.loops.length && budget > 0; i++) {
+        var lp = L.loops[i];
         var X0 = lp[0], Y0 = lp[1], sx = px(X0, Y0), sy = py(X0, Y0, L.z);
-        for (k = 2; k <= lp.length && budget > 0; k += 2) {
+        for (var k = 2; k <= lp.length && budget > 0; k += 2) {
           var j = k % lp.length, X = lp[j], Y = lp[j + 1];
           var dx = X - X0, dy = Y - Y0, seg = Math.hypot(dx, dy);
           if (seg > budget) { var u = budget / seg; X = X0 + dx * u; Y = Y0 + dy * u; }
@@ -234,14 +257,7 @@
           last = [ex, ey];
         }
       }
-      x.lineWidth = 1;
-      x.strokeStyle = rgba(col, .2 + .2 * fl); x.stroke(back);
-      for (i = 0; i < 4; i++) {
-        var a2 = [.42, .62, .82, 1][i];
-        x.lineWidth = 3.2; x.strokeStyle = rgba(col, (.05 + .1 * fl) * a2); x.stroke(lit[i]);
-        x.lineWidth = 1.15; x.strokeStyle = rgba(col, .95 * a2); x.stroke(lit[i]);
-      }
-      return frac < 1 ? last : null;
+      return last;
     }
   };
 

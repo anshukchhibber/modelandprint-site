@@ -258,6 +258,7 @@ async function main() {
     LIB = await getJSON('data/library.json');
   } catch (e) {
     $('lCounts').textContent = 'The library could not be loaded: ' + e.message;
+    $('lMain').removeAttribute('aria-busy');
     return;
   }
   renderShelves();

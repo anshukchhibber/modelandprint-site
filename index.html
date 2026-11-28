@@ -67,8 +67,6 @@
     <div class="row">
       <label class="sr" for="hero-email">Your email</label>
       <input id="hero-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email">
-      <label class="sr" for="hero-github">Your GitHub username or profile link</label>
-      <input id="hero-github" name="github" type="text" required maxlength="120" autocomplete="off" spellcheck="false" pattern="(https?://)?(www\.)?(github\.com/)?@?[A-Za-z0-9\-]{1,39}/?" title="A GitHub username, like octocat, or a link like github.com/octocat" placeholder="GitHub username">
       <button type="submit" class="btn primary">Ask for access</button>
     </div>
     <input type="hidden" name="_subject" value="Access request: Model &amp; Print">
@@ -114,7 +112,7 @@
           takes, how much plastic it uses, and what to buy.</p>
       </div>
       <div class="cards">
-        <a class="card" href="viewer/guide.html?project=Marble%20maze"><span class="pic"><img src="viewer/data/thumb/marble-maze.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Marble maze</span><span class="blurb">A tilt maze worked with the palms</span><span class="nums">22 h 23 m · 703 g</span></a>
+        <a class="card" href="viewer/guide.html?project=Marble%20maze"><span class="pic"><img src="viewer/data/thumb/marble-maze.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Marble maze</span><span class="blurb">A tilt maze worked with the palms</span><span class="nums">11 h 36 m · 419 g</span></a>
         <a class="card" href="viewer/guide.html?project=Dice%20tower"><span class="pic"><img src="viewer/data/thumb/dice-tower.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Dice tower</span><span class="blurb">Drop the dice in, read them in the tray</span><span class="nums">1 h 35 m to 7 h 12 m · 70 to 324 g</span></a>
         <a class="card" href="viewer/guide.html?project=Big-grip%20checkers"><span class="pic"><img src="viewer/data/thumb/big-grip-checkers.png" alt="" loading="lazy" width="360" height="360"></span><span class="cat">Exercise &amp; rehab</span><span class="name">Big-grip checkers</span><span class="blurb">Checkers a weak hand can play</span><span class="nums">9 h 07 m · 375 g</span></a>
       </div>
@@ -170,11 +168,9 @@
             one. <a href="get-the-app.html">What the app needs</a></p></details>
         <details><summary>Have these models been printed?</summary>
           <p>Every model here has been through Model &amp; Print&rsquo;s checks, which say whether it will print. None has a recorded real print yet, so each guide says &ldquo;not printed yet&rdquo;. Print the small test piece first: it is the cheapest way to find out.</p></details>
-        <details><summary>Why do you ask for my GitHub username?</summary>
-          <p>The app is shared through GitHub, so the invitation goes to your GitHub account.
-            A free account is enough. Your email and username are used only to invite you and
-            help you set up: no newsletter, never sold or shared.
-            <a href="privacy.html#sign-up">Privacy</a></p></details>
+        <details><summary>What happens to my email?</summary>
+          <p>It is used only to invite you to the app and help you set it up: no newsletter,
+            never sold or shared. <a href="privacy.html#sign-up">Privacy</a></p></details>
       </div>
     </div>
   </section>
@@ -188,8 +184,6 @@
     <div class="row">
       <label class="sr" for="band-email">Your email</label>
       <input id="band-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email">
-      <label class="sr" for="band-github">Your GitHub username or profile link</label>
-      <input id="band-github" name="github" type="text" required maxlength="120" autocomplete="off" spellcheck="false" pattern="(https?://)?(www\.)?(github\.com/)?@?[A-Za-z0-9\-]{1,39}/?" title="A GitHub username, like octocat, or a link like github.com/octocat" placeholder="GitHub username">
       <button type="submit" class="btn primary">Ask for access</button>
     </div>
     <input type="hidden" name="_subject" value="Access request: Model &amp; Print">
@@ -220,7 +214,7 @@
   <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
 </div></footer>
 <script src="signup.js" defer></script>
-<script src="hero/toolpath.js" defer></script>
+<script src="viewer/js/toolpath.js" defer></script>
 <script src="hero/hero.js" defer></script>
 </body>
 </html>
