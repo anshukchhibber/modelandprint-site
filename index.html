@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Model &amp; Print: describe it, shape it, print it</title>
 <meta name="description" content="Useful things for your 3D printer, made without a design program. Change a model with sliders or plain words; every change is checked before you print it.">
-<link rel="icon" href="viewer/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top"><div class="wrap">
-  <a class="logo" href="./"><img src="viewer/logo-light.svg" alt="Model &amp; Print" width="167" height="24"></a>
+  <a class="logo" href="./"><img src="img/logo-light.svg" alt="Model &amp; Print" width="187" height="24"></a>
   <nav class="nav" aria-label="Site">
     <a href="viewer/library.html">Library</a>
     <a class="hide-s" href="viewer/library.html#knowledge">Know-how</a>
@@ -23,12 +23,47 @@
 <main id="main">
   <section class="hero" aria-labelledby="heroH">
     <div class="wrap">
-      <div class="heroText">
-        <p class="eyebrow">3D printing, without the design program</p>
-        <h1 id="heroH">Describe it. Shape it. <em>Print it.</em></h1>
-        <p class="lede">Useful things for your own 3D printer. Change any size with a slider
-          or in plain words, and every change is checked before you print.</p>
-        <form class="signup inline" id="hero" action="https://formspree.io/f/meagpndv" method="post" data-signup="access">
+      <p class="eyebrow">An AI that makes things you can print</p>
+      <h1 id="heroH">Describe it. Shape it. <em>Print it.</em></h1>
+      <figure class="hwWin" aria-labelledby="hwCap">
+        <div class="hwBar" aria-hidden="true">
+          <img src="img/favicon.svg" alt="" width="18" height="18">
+          <ol class="hwRail">
+            <li>Describe</li><li>Sketch</li><li>Build</li><li>Check</li><li>Shape</li>
+          </ol>
+        </div>
+        <div class="hwBody" aria-hidden="true">
+          <div class="hwScene hwChat">
+            <p class="hwMsg hwSay"><span class="t"></span><i></i></p>
+            <p class="hwMsg hwAsk">How much should it hold?</p>
+            <p class="hwMsg hwReply">About 2 litres</p>
+          </div>
+          <div class="hwScene hwSketch">
+            <p class="hwNote">Three directions</p>
+            <div class="hwTiles">
+              <div class="hwTile" data-f="hero/jug-facet.json"><canvas></canvas><span>Facet</span></div>
+              <div class="hwTile" data-f="hero/jug-ripple.json"><canvas></canvas><span>Ripple</span></div>
+              <div class="hwTile" data-f="hero/jug-45.json"><canvas></canvas><span>Twist</span></div>
+            </div>
+          </div>
+          <div class="hwScene hwBuild">
+            <canvas></canvas>
+            <p class="hwLog"></p>
+            <ul class="hwChecks">
+              <li>One solid piece</li><li>Fits the 256&nbsp;mm plate</li><li>No supports needed</li>
+              <li><span>Holds <span class="l">2.08</span>&nbsp;L</span></li>
+            </ul>
+            <div class="hwSlider"><span>Twist</span><b>45&deg;</b><i></i></div>
+            <p class="hwFile"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><em>Print-ready</em></span><span class="num">7 h 12 m · 333 g PETG</span></p>
+          </div>
+        </div>
+        <figcaption id="hwCap">The watering jug from the library, drawn from its real print files.
+          Moving its Twist slider from 45&deg; to 180&deg; rebuilds it, and every step passes the same checks.</figcaption>
+      </figure>
+      <p class="lede">Say what you need, in your own words. The AI asks a question or two,
+        sketches a few directions and builds a real 3D model. Every version is checked before
+        you print it.</p>
+      <form class="signup inline" id="hero" action="https://formspree.io/f/meagpndv" method="post" data-signup="access">
     <div class="row">
       <label class="sr" for="hero-email">Your email</label>
       <input id="hero-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email">
@@ -41,13 +76,11 @@
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
     <p class="done" role="status" aria-live="polite"></p>
   </form>
-        <ul class="ticks">
-          <li>Free library, no account</li>
-          <li>Every change checked</li>
-          <li>Runs on your own computer</li>
-        </ul>
-      </div>
-<a class="stage" href="viewer/guide.html?project=Symbol%20wall%20art" aria-label="Symbol wall art: its print guide"><img src="viewer/data/thumb/symbol-wall-art.png" alt="" width="360" height="360"><span class="chips"><span class="chip name">Symbol wall art</span><span class="chip num">1 h 52 m to 3 h 39 m · 61 to 136 g</span><span class="chip">8 pieces · test piece first</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Passes every check</span></span></a>
+      <ul class="ticks">
+        <li>Free library, no account</li>
+        <li>Every change checked</li>
+        <li>Runs on your own computer</li>
+      </ul>
     </div>
   </section>
 
@@ -171,7 +204,7 @@
 
 <footer class="foot"><div class="wrap">
   <div class="fBrand">
-    <a class="logo" href="./"><img src="img/logo-dark.svg" alt="Model &amp; Print" width="153" height="22"></a>
+    <a class="logo" href="./"><img src="img/logo-dark.svg" alt="Model &amp; Print" width="172" height="22"></a>
     <p>Useful things for your 3D printer, without a design program.</p>
   </div>
   <nav aria-label="The library"><b>The library</b>
@@ -187,5 +220,7 @@
   <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
 </div></footer>
 <script src="signup.js" defer></script>
+<script src="hero/toolpath.js" defer></script>
+<script src="hero/hero.js" defer></script>
 </body>
 </html>
