@@ -458,6 +458,14 @@ async function initScene(g) {
   draw();
 }
 
+// The page's description (search results, link previews): the project's own
+// first sentence once it is known; the HTML carries a plain one until then.
+function describe(blurb) {
+  const meta = document.querySelector('meta[name="description"]');
+  const first = String(blurb || '').trim().split(/(?<=\.)\s/)[0].slice(0, 160);
+  if (meta && first) meta.setAttribute('content', first);
+}
+
 // a redraw request (a hover tint, a resize); set once the scene exists
 let draw = () => {};
 
@@ -534,6 +542,7 @@ async function main() {
     return;
   }
   if (g.project) project = g.project;   // an old name (meta.was) opens its new home
+  describe(g.blurb);
   CUR = g.currency || '';
   STATIC = !!g.static;
   pageRail(STATIC);
