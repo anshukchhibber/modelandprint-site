@@ -1,9 +1,15 @@
-/* Model & Print viewer styles. Every colour, font and size is a token on
+/* Model & Print viewer styles. Every colour, font and size is a setting on
    :root; the 3D stage (viewer3d.js, cardview.js, guide.js) and the overhang
-   legend read the same tokens, so a palette change is one edit here.
-   Colours are the brand's Cobalt night (docs/brand/final/tokens.json): dark
-   leads; the library, guide, article and queue pages (body.guide) take the
-   light set further down, their 3D views stay dark. */
+   legend read the same settings, so a palette change is one edit here, and
+   tests/test_app_palette.py fails a colour written anywhere else in the
+   app's CSS, page or scripts, and any text or control under WCAG AA.
+   Colours are the website's (docs/brand/README.md: Sanzo Wada no. 344, the
+   same values as web/site.css): the app is dark-led on Wada Black, Deep
+   Lyons Blue the accent, Cinnamon Buff the warm highlight (sparingly),
+   Aconite Violet between. The library, guide, article and queue pages
+   (body.guide) wear the website's light set further down. A model looks
+   the same everywhere (the --look-* settings, viewer/js/modellook.js): on
+   the website's paper, and in the app on the night studio stage. */
 /* The brand's letters, bundled (SIL OFL 1.1; the licences sit beside the
    files): subset WOFF, no download at run time. Sora is one 600 face - the
    name and headings are always 600, whatever weight a rule asks for. */
@@ -14,45 +20,72 @@
 @font-face { font-family: "Geist Mono"; src: url(fonts/GeistMono-var.woff) format("woff");
              font-weight: 400 600; font-style: normal; font-display: swap; }
 :root {
-  /* the brand: cobalt for buttons and the mark, periwinkle for links and
-     what is active, ice the one pop (progress, ready) */
-  --cobalt: #5163F7; --periwinkle: #A3AFFF; --ice: #7FE0FF;
-  --glow: rgba(81, 99, 247, .18);
-  /* surfaces + lines: night, panel, raised, input */
-  --bg0: #0B0D17; --bg1: #121627; --bg2: #1A1F35; --bg3: #20263F;
-  --line: #262C47; --line2: #323A5A;
+  /* the brand: Sanzo Wada's combination no. 344, as on the website
+     (web/site.css :root), with its paper and its pass green */
+  --wada-black: #111314; --lyons: #1c4286; --aconite: #a36aa5; --cinnamon: #fdc57e;
+  --paper: #FBF5EC; --pass: #96d1aa; --pass-paper: #2F6B45;
+  --cobalt: var(--lyons);
+  /* surfaces + lines: Black, panel, raised, input - steps of Wada Black */
+  --bg0: #111314; --bg1: #17191D; --bg2: #1E2126; --bg3: #25292F;
+  --line: #2C3038; --line2: #3A3F49;
+  /* a control's edge (buttons, fields, menus): 3:1 on every surface */
+  --edge: #707681; --edge-hi: #8E949F;
   /* text (every one AA on every surface above) */
-  --tx0: #fff; --tx1: #E8EBF7; --tx2: #A0A8C3; --tx3: #8A92B0;
-  /* accent (selection, focus, active, the primary button) = cobalt */
-  --acc: var(--cobalt); --acc-bg: #232A5E; --acc-text: #fff; --acc-hi: #7D8CFF;
-  /* highlight (links, what is active, region selection, journey stage) = periwinkle */
-  --hi: var(--periwinkle); --hi-bg: #1B2046; --hi-line: #3D4890; --hi-text: #A3AFFF;
-  --hi-dim: #7F8AD0; --hi-text-hi: #E3E7FF; --hi-sub: #8D98DA;
-  /* measuring (dimension lines, their labels and drag handles): stays teal */
-  --ms: #2EC8B6; --ms-bg: #0E2B2C; --ms-line: #24786E; --ms-text: #6FD7C6;
-  --ms-text-hi: #D9FFF8; --ms-sub: #5FA89C;
-  /* status families: bg / line / text - the meanings never change */
-  --good: #46D08F; --good-bg: #0F2A24; --good-line: #1F5A45;
-  --good-line-hi: #2A7A5A; --good-text: #C2F0D8;
-  --warn: #F2B24A; --warn-bg: #2C2414; --warn-line: #4D4026;
-  --warn-line-hi: #6E5A2E; --warn-text: #F4D9A0; --warn-link: #F8E7BE;
-  --bad: #F06565; --bad-bg: #36171F; --bad-text: #F5A5A5; --bad-text-hi: #FADADA;
-  --info-bg: #1A2045; --info-line: #34408A; --info-text: #A3AFFF;
-  --info-bg2: #161B36; --info-line2: #2A3266;
-  /* the 3D stage (viewer3d.js, cardview.js, guide.js): night with a cobalt
-     glow under the model, a quiet grid, a steel-periwinkle model */
-  --stage-bg: #0B0D17; --stage-glow: rgba(91, 108, 255, .16);
-  --grid-a: #2C3456; --grid-b: #1C2140; --box-line: #323A5A;
-  /* the server's model pictures are drawn on OpenSCAD's Tomorrow Night
-     (#1D1F21): a picture's frame is that colour, so it has no seam */
-  --thumb-png: #1D1F21;
-  --model: #92A9CC; --cap: #E0A458; --meas-line: #E5533F; --ghost: #E0604D;
-  /* overhang heatmap (also read by the 3D painter): amber and red, never cobalt */
+  --tx0: #FFFFFF; --tx1: #EDE8E0; --tx2: #B4AFA7; --tx3: #9A968E;
+  /* accent = Deep Lyons Blue: the primary button, selection, focus, what is
+     on; its lighter steps are the focus ring and the primary button's edge */
+  --acc: var(--lyons); --acc-bg: #1A2C52; --acc-text: #FFFFFF; --acc-hi: #7393DD;
+  --acc-line: #5B7FD0; --new-line: var(--acc-line);
+  /* highlight = Lyons, lighter: links, what is active, region selection */
+  --hi: #8FAAE6; --hi-bg: #172340; --hi-line: #2F4C86; --hi-text: #A9BFF0;
+  --hi-dim: #7F9BDD; --hi-text-hi: #E3EAFA; --hi-sub: #8CA3D8;
+  /* busy (a spinner, a running step, a picture being drawn): Lyons, lighter -
+     never a status colour, so it is not read as a hold */
+  --busy: var(--acc-hi);
+  /* warm = Cinnamon Buff, sparingly: where you are on the rail, a tip */
+  --warm: var(--cinnamon); --warm-bg: #3A332B; --warm-line: #8C6E48;
+  --rail-on-bg: var(--warm-bg); --rail-on-mark: var(--warm);
+  /* measuring (dimension lines, their labels and drag handles) = Aconite
+     Violet, lighter */
+  --ms: #C08AC3; --ms-bg: #2A1D2B; --ms-line: #7A4F7C; --ms-text: #D7B2D9;
+  --ms-text-hi: #F6E9F6; --ms-sub: #BC93BF;
+  /* status families: bg / line / text - the meanings never change and the
+     words always stay. A pass is Wada's Cobalt Green, a hold amber, a stop red */
+  --good: #96d1aa; --good-bg: #14261B; --good-line: #2D5A3C;
+  --good-line-hi: #3F7A52; --good-text: #C9EBD4; --on-pass: #0E2A19;
+  --warn: #F2B24A; --warn-bg: #2B2414; --warn-line: #4D4026;
+  --warn-line-hi: #8A6F35; --warn-text: #F4D9A0; --warn-link: #F8E7BE;
+  --bad: #F06565; --bad-bg: #341A1D; --bad-text: #F5A5A5; --bad-text-hi: #FADADA;
+  --info-bg: #172340; --info-line: #2F4C86; --info-text: #A9BFF0;
+  --info-bg2: #141C30; --info-line2: #263C69;
+  /* the model look (viewer/js/modellook.js; the owner's pick "A: Paper
+     studio", 2026-11-28): ONE way a model is shown - the website's pictures,
+     a guide's Open in 3D, the workshop's stage and the board's cards. Its
+     parts are Lyons-blue tones (the n-th piece the n-th tone), lit by a key
+     light and a soft studio. The pictures are keyed on these values
+     (src/model_pictures.py): change one and they are drawn again. */
+  --look-tone-1: #2F55A3; --look-tone-2: #5A7AC2; --look-tone-3: #23407F;
+  --look-tone-4: #7E93CF; --look-tone-5: #3D5F9E;
+  --look-env-wall: #C9BCA8; --look-env-panel: #FFFFFF;
+  --look-key: #FFFFFF; --look-sky: #FFFFFF; --look-ground: #8A8A8A; --look-shade: #000000;
+  /* ... on the website's paper (the pictures, a guide's stage, their frames) */
+  --look-paper-hi: #FFFDF8; --look-paper: #F6EEE1; --look-paper-lo: #E9DCC6;
+  --look-bg: radial-gradient(120% 90% at 50% 18%, var(--look-paper-hi) 0%, var(--look-paper) 55%,
+                             var(--look-paper-lo) 100%);
+  /* ... and in the app on the night studio: a step of Wada Black with a
+     warm lifted glow under the model, so its blues and its shadow read
+     (viewer3d.js, cardview.js) */
+  --stage-bg: #131416; --stage-glow: rgba(214, 206, 194, .16);
+  --grid-a: #3A3E46; --grid-b: #26292F; --box-line: #3F434C;
+  --cap: #E0A458; --meas-line: #E5533F; --ghost: #E0604D;
+  /* overhang heatmap (also read by the 3D painter): amber and red, never the accent */
   --oh-ok: #AAB6C6; --oh-warn: #F2B24A; --oh-bad: #E5533F;
   /* overlays */
-  --label-bg: #0B0D17; --label-bg-a: #0B0D17ee; --toast-bg: #0B0D17f0;
-  --backdrop: #0009; --img-bg: #fff;
-  --shadow: 0 8px 24px #0007;
+  --label-bg: #111314; --label-bg-a: #111314ee; --toast-bg: #111314f0;
+  --label-ink: #FFFFFF; --label-halo: #000000;
+  --backdrop: #0009; --img-bg: var(--paper);
+  --shadow: 0 8px 24px #0007; --shadow-s: 0 2px 10px #00000040;
+  --shadow-up: 0 -8px 24px #00000059; --shadow-side: -30px 0 60px #00000080;
   /* shape + layout */
   --r: 8px; --r-lg: 12px;
   --nav-w: 0px; --top-h: 54px; --strip-h: 0px; --dock-w: 348px; --rail-w: 76px; --tab-h: 0px;
@@ -65,43 +98,54 @@
   --mono: "Geist Mono", ui-monospace, Consolas, monospace;
   --head-ls: -0.03em;
   /* v6 phase accents: each phase of the journey reads distinctly, all in
-     the brand's one family. Scope = periwinkle (conversation), Concepts =
-     violet (the board), Project = cobalt (the workshop). body.phase-* maps
-     --phase onto one. */
+     the brand's one family. Scope = Lyons, lighter (conversation), Concepts =
+     Aconite Violet (the board, in between), Project = Lyons (the workshop).
+     body.phase-* maps --phase onto one. */
   --ph-scope: var(--hi); --ph-scope-bg: var(--hi-bg); --ph-scope-line: var(--hi-line);
-  --ph-concepts: #B48CF2; --ph-concepts-bg: #251C42; --ph-concepts-line: #56468A;
-  --ph-project: var(--acc-hi); --ph-project-bg: var(--acc-bg); --ph-project-line: #4352B8;
+  --ph-concepts: #C9A3CA; --ph-concepts-bg: #2A1D2B; --ph-concepts-line: #6E4A70;
+  --ph-project: var(--acc-hi); --ph-project-bg: var(--acc-bg); --ph-project-line: #3D5FA8;
   --phase: var(--ph-project); --phase-bg: var(--ph-project-bg);
   --phase-line: var(--ph-project-line);
   --board-strip: 148px;
 }
-/* The light set (tokens.json "light"): the pages people read - the library,
-   the print guides, the know-how articles, the print queue, and the website
-   exported from them. Their 3D view and the pictures of models stay on the
-   dark set (the re-scope below), as they are in the app. */
+/* The light set: the pages people read - the library, the print guides, the
+   know-how articles, the print queue, and the website exported from them -
+   wear the website's (web/site.css): paper, cards the colour of the model
+   pictures' own paper, warm lines, ink; Deep Lyons Blue for links, buttons
+   and what is on (8.9:1 on the paper, white on it 9.7:1); a pass is the
+   website's green. Their model pictures and their 3D view are the model
+   look on its paper (--look-*), frames included, so a card, its picture and
+   "Open in 3D" read as one thing. Every text here is 4.5:1 or more on every
+   surface (tests/test_app_palette.py, the reading pages' own pairs). */
 body.guide {
-  --bg0: #F5F6FB; --bg1: #FFFFFF; --bg2: #EEF0F7; --bg3: #E8EBF4;
-  --line: #E2E5F0; --line2: #CDD2E3;
-  --tx0: #0B0D17; --tx1: #141824; --tx2: #4F566B; --tx3: #5D6479;
-  --acc: #3348E0; --acc-bg: #E3E7FF; --acc-text: #fff; --acc-hi: #3348E0;
-  --hi: #3348E0; --hi-bg: #EEF0FF; --hi-line: #B9C1F5; --hi-text: #2A3AC4;
-  --hi-dim: #4A57BD; --hi-text-hi: #1E2BA8; --hi-sub: #4F5BB8;
-  --good: #12703F; --good-bg: #E3F6EC; --good-line: #A9DEC1;
-  --good-line-hi: #6CC59A; --good-text: #0F5E3A;
+  --bg0: #FBF5EC; --bg1: #FFFDF8; --bg2: #F4EADB; --bg3: #EDE1CD;
+  --line: #E9DECD; --line2: #D8C9B2;
+  --tx0: #111314; --tx1: #26282D; --tx2: #4C4F57; --tx3: #5F626A;
+  --acc: #1c4286; --acc-bg: #E2E8F3; --acc-text: #FFFFFF; --acc-hi: #14336B;
+  --hi: #1c4286; --hi-bg: #EAEFF7; --hi-line: #B5C3DE; --hi-text: #1c4286;
+  --hi-dim: #2E4F8F; --hi-text-hi: #14336B; --hi-sub: #3A5690;
+  --good: #2F6B45; --good-bg: #E3F1E7; --good-line: #A9D3B6;
+  --good-line-hi: #4E8A62; --good-text: #245536; --on-pass: #FFFFFF;
   --warn: #8F5600; --warn-bg: #FFF4DD; --warn-line: #F0D59A;
-  --warn-line-hi: #E2B85C; --warn-text: #7A4A00; --warn-link: #6B4000;
+  --warn-line-hi: #A87822; --warn-text: #7A4A00; --warn-link: #6B4000;
   --bad: #B42A28; --bad-bg: #FDECEC; --bad-text: #A12424; --bad-text-hi: #7D1A1A;
-  --info-bg: #EEF0FF; --info-line: #B9C1F5; --info-text: #2A3AC4;
-  --info-bg2: #F3F4FF; --info-line2: #CED4FA;
-  --label-bg: #FFFFFF; --label-bg-a: #FFFFFFee; --toast-bg: #FFFFFFf5;
-  --shadow: 0 8px 24px #1418241f;
-}
-body.guide .gStage, body.guide .gPieceImg, body.guide .lCardImg, body.guide .qImg {
-  --bg0: #0B0D17; --bg1: #121627; --bg2: #1A1F35; --bg3: #20263F;
-  --line: #262C47; --line2: #323A5A;
-  --tx0: #fff; --tx1: #E8EBF7; --tx2: #A0A8C3; --tx3: #8A92B0;
-  --hi-line: #3D4890; --label-bg-a: #0B0D17ee;
-  --warn-bg: #2C2414; --warn-line-hi: #6E5A2E; --warn-text: #F4D9A0;
+  --info-bg: #EAEFF7; --info-line: #B5C3DE; --info-text: #1c4286;
+  --info-bg2: #F1F4F9; --info-line2: #CCD6E8;
+  --label-bg: #FFFDF8; --label-bg-a: #FFFDF8ee; --toast-bg: #FFFDF8f5;
+  --shadow: 0 8px 24px #3A2E1C1f; --shadow-s: 0 2px 10px #3A2E1C1a;
+  /* the page's warm wash (as the website's hero) */
+  --wash-warm: #fdc57e2e; --wash-cool: #1c428612;
+  /* the rest of the app's settings, as these pages have them */
+  --cobalt: #1c4286; --busy: #1c4286; --edge: #8A7D68; --edge-hi: #6E6352;
+  --acc-line: var(--acc); --new-line: transparent;
+  --rail-on-bg: var(--acc-bg); --rail-on-mark: var(--acc);
+  --warm: #7A4A00; --warm-bg: #FBEBD2; --warm-line: #E8C28A; --img-bg: var(--bg1);
+  --ms: #7A4A7D; --ms-bg: #F3EAF3; --ms-line: #C9A3CA; --ms-text: #6B3F6E;
+  --ms-text-hi: #4A2A4C; --ms-sub: #7A4A7D; --label-ink: #111314; --label-halo: #FFFDF8;
+  --ph-scope: var(--hi); --ph-scope-bg: var(--hi-bg); --ph-scope-line: var(--hi-line);
+  --ph-concepts: #7A4A7D; --ph-concepts-bg: #F3EAF3; --ph-concepts-line: #C9A3CA;
+  --ph-project: var(--acc); --ph-project-bg: var(--acc-bg); --ph-project-line: var(--hi-line);
+  --phase: var(--ph-project); --phase-bg: var(--ph-project-bg); --phase-line: var(--ph-project-line);
 }
 body.phase-scope { --phase: var(--ph-scope); --phase-bg: var(--ph-scope-bg);
                    --phase-line: var(--ph-scope-line); }
@@ -119,20 +163,20 @@ kbd { font: var(--fs-2xs) var(--mono); background: var(--bg0);
       padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line);
       color: var(--tx3); }
 button, select, input[type=text], input[type=search], input[type=number], input:not([type]), textarea {
-  background: var(--bg3); color: var(--tx1); border: 1px solid var(--line);
+  background: var(--bg3); color: var(--tx1); border: 1px solid var(--edge);
   border-radius: var(--r); padding: 5px 11px; font: inherit;
   font-size: var(--fs-s); }
 button { cursor: pointer; transition: border-color .12s, background .12s; }
-button:hover:not(:disabled) { border-color: var(--line2); }
-button.on { background: var(--acc-bg); border-color: var(--acc); color: var(--tx0); }
+button:hover:not(:disabled) { border-color: var(--edge-hi); }
+button.on { background: var(--acc-bg); border-color: var(--acc-line); color: var(--tx0); }
 button:disabled { opacity: .38; cursor: default; }
-button.primary { background: var(--acc); border-color: var(--acc);
+button.primary { background: var(--acc); border-color: var(--acc-line);
                  color: var(--acc-text); font-weight: 600;
                  box-shadow: 0 6px 18px -8px var(--acc); }
 button.primary:hover:not(:disabled) { border-color: var(--hi); }
 /* one visible focus ring everywhere (keyboard only) */
 :focus-visible { outline: 2px solid var(--acc-hi); outline-offset: 1px; }
-input[type=range] { accent-color: var(--acc); }
+input[type=range] { accent-color: var(--acc-line); }
 input[type=number], #stats, .inhint, .vpill, .mLab, #hLabel, #rstat {
   font-variant-numeric: tabular-nums; }
 /* letters: Sora 600 on the name and headings, Geist Mono where numbers line
@@ -203,7 +247,7 @@ svg.ico { width: 16px; height: 16px; flex: none; }
 .item:hover { background: var(--bg2); color: var(--tx1); }
 .item.active { background: var(--bg3); color: var(--tx0); }
 .item.active::before { content: ""; position: absolute; left: -7px;
-  top: 20%; bottom: 20%; width: 3px; border-radius: 2px; background: var(--acc); }
+  top: 20%; bottom: 20%; width: 3px; border-radius: 2px; background: var(--acc-line); }
 .item .thumb { flex: none; width: 30px; height: 30px; border-radius: 6px;
                background: var(--bg0); object-fit: cover;
                border: 1px solid var(--line); }
@@ -254,7 +298,7 @@ svg.ico { width: 16px; height: 16px; flex: none; }
 .sliceMini { margin-left: auto; flex: none; border: 1px solid var(--line2);
              background: none; color: var(--tx2); border-radius: 6px;
              font-size: var(--fs-3xs); padding: 1px 7px; }
-.sliceMini:hover { border-color: var(--acc); color: var(--tx1); }
+.sliceMini:hover { border-color: var(--acc-line); color: var(--tx1); }
 .sliceMini:disabled { opacity: .35; }
 .delX { margin-left: auto; flex: none; border: 0; background: none;
         color: var(--tx3); font-size: var(--fs-xs); padding: 0 6px; }
@@ -263,13 +307,13 @@ svg.ico { width: 16px; height: 16px; flex: none; }
            padding: 7px 10px; border-radius: var(--r); border: 1px solid var(--line);
            color: var(--tx1); text-decoration: none; font-weight: 600;
            white-space: nowrap; min-width: 0; }
-#libLink:hover { border-color: var(--acc); color: var(--tx0); }
+#libLink:hover { border-color: var(--acc-line); color: var(--tx0); }
 #libLink svg { flex: none; }
 #libLink .libSub { margin-left: auto; color: var(--tx3); font-weight: 400;
                    font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; }
 #newProj { margin: 6px 10px; width: calc(100% - 20px); padding: 7px;
            background: none; border: 1px dashed var(--line2); color: var(--tx2); }
-#newProj:hover { border-color: var(--acc); color: var(--tx1); }
+#newProj:hover { border-color: var(--acc-line); color: var(--tx1); }
 /* "PrintCraft was updated - restart to use it" (js/update.js) */
 #updRow { position: fixed; z-index: 44; left: calc(var(--rail-w) + 12px);
           bottom: calc(var(--tab-h) + 12px); width: min(320px, calc(100vw - var(--rail-w) - 24px));
@@ -362,9 +406,9 @@ button.chip:not(.tgl) { cursor: default; }
 #rstat .dot { width: 7px; height: 7px; border-radius: 50%;
               background: var(--tx3); }
 #rstat.pending .dot { background: var(--warn); }
-#rstat.rendering .dot { background: var(--ice);
+#rstat.rendering .dot { background: var(--busy);
                         animation: pulse 1s ease-in-out infinite; }
-#rstat.working .dot { background: var(--ice);
+#rstat.working .dot { background: var(--busy);
                       animation: pulse 1s ease-in-out infinite; }
 #rstat.updated .dot { background: var(--good); }
 #rstat.failed .dot { background: var(--bad); }
@@ -496,7 +540,7 @@ body.docked #dock { display: flex; }
 .colRows li { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs);
   color: var(--tx1); padding: 2px 0; min-width: 0; }
 .colRows .cSw { flex: none; width: 12px; height: 12px; border-radius: 3px;
-  border: 1px solid var(--line, #8888); }
+  border: 1px solid var(--line); }
 .colRows .cName { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .colRows .cSlot, .colRows .cG { flex: none; color: var(--tx2, inherit); }
 #colWords { margin: 0; padding: 0 10px 6px; max-width: 320px; font-size: var(--fs-xs);
@@ -525,9 +569,9 @@ body.docked #dock { display: flex; }
          background: var(--bg3); border: 1px solid var(--line2); }
 .kswIn::before { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px;
                  border-radius: 50%; background: var(--tx2); transition: left .12s; }
-.kswIn:checked { background: var(--acc-bg); border-color: var(--acc); }
-.kswIn:checked::before { left: 15px; background: var(--acc); }
-.kswIn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.kswIn:checked { background: var(--acc-bg); border-color: var(--acc-line); }
+.kswIn:checked::before { left: 15px; background: var(--acc-hi); }
+.kswIn:focus-visible { outline: 2px solid var(--acc-hi); outline-offset: 2px; }
 .kswWord { min-width: 0; overflow-wrap: anywhere; }
 .inhint { color: var(--tx3); font-size: var(--fs-2xs); }
 .khelp { margin: 3px 0 0 24px; color: var(--tx3); font-size: var(--fs-xs);
@@ -621,7 +665,7 @@ body.docked #dock { display: flex; }
             padding: 0 16px 8px; color: var(--tx2); font-size: var(--fs-xs); }
 #chatBusy::before { content: ""; width: 11px; height: 11px;
                     border-radius: 50%; border: 2px solid var(--tx3);
-                    border-top-color: var(--ice);
+                    border-top-color: var(--busy);
                     animation: sp .7s linear infinite; flex: none; }
 #chatStop { margin-left: auto; padding: 1px 9px; font-size: var(--fs-xs); }
 /* how long it has been at it and how long this kind of step usually takes:
@@ -634,6 +678,12 @@ body.docked #dock { display: flex; }
   #chatBusyTxt { flex: 1 1 0; min-width: 0; }
   #chatBusyTime { order: 3; flex: 1 1 100%; white-space: normal; }
 }
+/* the workshop's dock at any width (polishm 13): the time line is long ("2 min 2 s - usually
+   5 to 15 minutes - closing the lid can still sleep the computer") and as one nowrap box beside
+   the words it left them a 60 px column and ran past the panel's edge. It takes its own row. */
+body.phase-project #chatBusy { flex-wrap: wrap; row-gap: 2px; }
+body.phase-project #chatBusyTxt { flex: 1 1 0; min-width: 0; }
+body.phase-project #chatBusyTime { order: 3; flex: 1 1 100%; white-space: normal; }
 /* a step that failed: the status line under the log (the slim bar's first
    row on the board), and the same words at the button that started it */
 #runFail { display: none; }
@@ -1014,7 +1064,7 @@ body.briefPop .bpClose { display: inline-block; }
 .msLine { stroke: var(--warn); }
 .msLine.pending { stroke: var(--phase); stroke-dasharray: 6 4; }
 .msPt { fill: var(--phase); stroke: var(--bg0); }
-.msLbl { fill: #fff; stroke: #000; paint-order: stroke; text-anchor: middle; }
+.msLbl { fill: var(--label-ink); stroke: var(--label-halo); paint-order: stroke; text-anchor: middle; }
 .msForm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px;
           border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); }
 .msF { display: flex; align-items: center; gap: 6px; color: var(--tx2); font-size: var(--fs-s);
@@ -1196,7 +1246,7 @@ body.boardFocus .bcard .runFailAt { display: none; }
    in a word and a bar; names are marks + words, their picture on hover or
    keyboard focus; earlier rounds fold into one group. */
 body.boardFocus .bcard.focus { border-color: var(--phase); background: var(--phase-bg);
-  box-shadow: 0 0 0 2px var(--phase), 0 2px 10px rgba(0,0,0,.25); }
+  box-shadow: 0 0 0 2px var(--phase), var(--shadow-s); }
 .bcOpen { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px;
   background: var(--phase); color: var(--bg0); font-size: var(--fs-2xs); font-weight: 700;
   letter-spacing: .3px; text-transform: uppercase; vertical-align: 1px; }
@@ -1479,7 +1529,7 @@ body.phase-concepts #viewCube { display: none; }
 .copyErr { margin-left: 8px; padding: 1px 8px; font-size: var(--fs-xs);
            border: 1px solid var(--line2); background: none;
            color: var(--tx2); border-radius: 6px; }
-.copyErr:hover { border-color: var(--acc); color: var(--tx1); }
+.copyErr:hover { border-color: var(--acc-line); color: var(--tx1); }
 #chatPins { display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
             margin: 0 16px 6px; font-size: var(--fs-xs); color: var(--tx3); }
 .pinChip { display: inline-flex; align-items: center; gap: 4px;
@@ -1549,7 +1599,10 @@ body.homed #actions > *, body.projectsOn #actions > * { visibility: hidden; }
 /* an example: the picture, what it is, its print status, and two buttons */
 .exCard { display: flex; flex-direction: column; gap: 7px; padding: 12px; min-width: 0;
           border-radius: 12px; background: var(--bg1); border: 1px solid var(--line); }
-.exCard img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: var(--thumb-png); }
+/* a project's picture is the model look's (4:3, on its paper, as on the
+   website); a project with none drawn yet shows the older square render,
+   cropped to the same frame */
+.exCard img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--look-paper); }
 .exCard .gname { color: var(--tx1); font-weight: 600; font-size: var(--fs-s); }
 .exCard .gblurb { color: var(--tx3); font-size: var(--fs-xs); line-height: 1.45; }
 .exCard .exStat { color: var(--tx2); font-size: var(--fs-xs); }
@@ -1595,7 +1648,7 @@ dialog.copyDlg .cpNote { color: var(--tx3); font-size: var(--fs-xs); margin: 6px
 #catChips { display: flex; gap: 8px; margin: 12px 0 0; flex-wrap: wrap; }
 #catChips button { font-size: var(--fs-xs); padding: 3px 12px;
                    border-radius: 999px; color: var(--tx2); }
-#catChips button:hover { color: var(--tx1); border-color: var(--acc); }
+#catChips button:hover { color: var(--tx1); border-color: var(--acc-line); }
 .gcat { margin: 26px 0 10px; display: flex; align-items: baseline; gap: 8px;
         border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .gcat h2 { font-size: var(--fs-s); text-transform: uppercase; letter-spacing: 1.2px;
@@ -1616,8 +1669,8 @@ dialog.copyDlg .cpNote { color: var(--tx3); font-size: var(--fs-xs); margin: 6px
 .gdel { position: absolute; top: 8px; right: 8px; padding: 0 7px; border: 0;
         background: none; color: var(--tx3); font-size: var(--fs-s); }
 .gdel:hover { color: var(--bad); }
-.gcard img { width: 100%; aspect-ratio: 1; object-fit: contain;
-             border-radius: 8px; background: var(--thumb-png); }
+.gcard img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+             border-radius: 8px; background: var(--look-paper); }
 .gcard .gname { display: flex; align-items: center; gap: 6px;
                 color: var(--tx1); font-weight: 600; font-size: var(--fs-s); }
 .gcard .gblurb { color: var(--tx3); font-size: var(--fs-xs);
@@ -1723,7 +1776,7 @@ body.homed #mLabels, body.drafting #mLabels { display: none; }
         border: 1px solid var(--line); border-radius: var(--r);
         padding: 6px 12px; }
 #spin::before { content: ""; width: 12px; height: 12px; border-radius: 50%;
-                border: 2px solid var(--tx3); border-top-color: var(--ice);
+                border: 2px solid var(--tx3); border-top-color: var(--busy);
                 animation: sp .7s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
 #stageErr { position: fixed; z-index: 13; top: 50%;
@@ -1748,7 +1801,7 @@ body.homed #mLabels, body.drafting #mLabels { display: none; }
           flex-direction: column; gap: 8px; align-items: center;
           pointer-events: none; }
 .toast { background: var(--toast-bg); border: 1px solid var(--line);
-         border-left: 3px solid var(--acc); color: var(--tx1);
+         border-left: 3px solid var(--acc-line); color: var(--tx1);
          border-radius: var(--r); padding: 8px 15px; font-size: var(--fs-s);
          animation: tin .18s ease-out; max-width: min(100%, 560px);
          box-shadow: var(--shadow);
@@ -1780,7 +1833,7 @@ body.homed #mLabels, body.drafting #mLabels { display: none; }
 #coach { position: fixed; z-index: 45; bottom: calc(var(--tb-bottom) + var(--toolbar-h) + 16px);
          left: calc(var(--stage-l) + 18px); width: min(280px, calc(100vw - 32px));
          display: none;
-         background: var(--bg2); border: 1px solid var(--line2);
+         background: var(--bg2); border: 1px solid var(--warm-line);
          border-radius: var(--r-lg); padding: 13px 15px;
          box-shadow: var(--shadow); }
 #coach.open { display: block; }
@@ -1907,8 +1960,8 @@ body:not(.drafting) #chatCtx { margin-top: 2px; }
 .hitAI { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
          border-radius: var(--r-lg); background: none; text-align: left;
          border: 1px dashed var(--line2); color: var(--tx1); }
-.hitAI.lead { border-style: solid; border-color: var(--acc); background: var(--acc-bg); }
-.hitAI > .ico { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--acc); }
+.hitAI.lead { border-style: solid; border-color: var(--acc-line); background: var(--acc-bg); }
+.hitAI > .ico { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--acc-hi); }
 .hitFind { align-self: flex-start; padding: 0 2px; border: 0; background: none;
            color: var(--tx3); font-size: var(--fs-xs); text-decoration: underline; }
 .hitFind:hover { color: var(--tx1); }
@@ -1975,7 +2028,7 @@ body.drafting #editHead { display: none !important; }
 .krow.unlinked { border-color: var(--warn-line); }
 .krow.unlinked .kscope { color: var(--warn-text); }
 #pendBar { margin-bottom: 10px; padding: 10px 12px; border-radius: var(--r-lg);
-           background: var(--acc-bg); border: 1px solid var(--acc); }
+           background: var(--acc-bg); border: 1px solid var(--acc-line); }
 #pendBar[hidden] { display: none; }
 #pendTitle { color: var(--tx0); font-size: var(--fs-s); }
 #pendList { margin: 6px 0 10px; padding-left: 18px; color: var(--tx1);
@@ -2189,7 +2242,7 @@ body.drafting #editHead { display: none !important; }
 #buildSteps .bsRow { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; }
 #buildSteps .bsMark { display: inline-grid; place-items: center; width: 20px; height: 20px;
   border-radius: 50%; border: 1px solid var(--line2); color: var(--tx2); font-size: var(--fs-xs); }
-#buildSteps .bsMark.run { border-color: var(--ice); color: var(--tx0); background: var(--acc-bg); }
+#buildSteps .bsMark.run { border-color: var(--busy); color: var(--tx0); background: var(--acc-bg); }
 #buildSteps .bsMark.ok { border-color: var(--good-line-hi); color: var(--good-text); background: var(--good-bg); }
 #buildSteps .bsMark.fail { border-color: var(--bad); color: var(--bad-text-hi); background: var(--bad-bg); }
 #buildSteps .bsBody { min-width: 0; overflow-wrap: anywhere; }
@@ -2233,7 +2286,7 @@ dialog.appDlg h2 { margin: 0 0 10px; font-size: var(--fs-l); color: var(--tx0); 
   #knobs .moreBtn, #psRows .stepGo, #pieces .pt, #pieces .delX, #psRows .psChk { min-height: 44px; min-width: 44px; }
   /* the print record's box and the controls of the first minute (v10 R8) */
   #psRows .step .pdMark { width: 44px; height: 44px; border-radius: 8px; }
-  #psRows .step .pdMark:focus-visible { outline: 2px solid var(--acc); outline-offset: -4px; }
+  #psRows .step .pdMark:focus-visible { outline: 2px solid var(--acc-hi); outline-offset: -4px; }
   .recForm button, #askBar button, .useCard button, .exCard .exBtns button, dialog.copyDlg button,
   #briefDefaults { min-height: 44px; min-width: 44px; }
   #psRows .step { min-height: 44px; }
@@ -2318,7 +2371,7 @@ img.thumbWait, img.thumbWait.thumb { color: transparent; }
   }
   body.docked:not(.drafting) #dock { top: var(--sheet-top); width: 100%; border-left: 0;
     border-top: 1px solid var(--line2); border-radius: 16px 16px 0 0;
-    box-shadow: 0 -8px 24px color-mix(in srgb, #000 35%, transparent); }
+    box-shadow: var(--shadow-up); }
   body.docked:not(.drafting) #stage { bottom: var(--sheet-bot); }
   body.docked:not(.drafting) #dockTabs { height: 52px; }
   /* one row above the sheet: the views, then the inspection tools (section, overhang...)
@@ -2387,11 +2440,13 @@ img.thumbWait, img.thumbWait.thumb { color: transparent; }
             color: var(--tx2); font-size: var(--fs-xs); font-weight: 500; line-height: 1.2;
             text-decoration: none; }
 #rail .ri:hover { background: var(--bg2); color: var(--tx1); }
-#rail .ri.on { background: var(--bg2); color: var(--tx1); box-shadow: inset 3px 0 0 var(--periwinkle); }
+#rail .ri.on { background: var(--rail-on-bg); color: var(--tx0); box-shadow: inset 3px 0 0 var(--rail-on-mark); }
 #rail .ri:disabled { opacity: .55; }
 #rail .rNew { color: var(--tx1); margin-bottom: 8px; }
 #rail .rNew svg { width: 40px; height: 40px; padding: 9px; border-radius: 12px;
-                  background: var(--cobalt); box-shadow: 0 8px 20px -10px var(--cobalt); }
+                  background: var(--cobalt); box-shadow: inset 0 0 0 1px var(--new-line), 0 8px 20px -10px var(--cobalt);
+                  color: var(--acc-text); }
+#rail .rMark img { display: block; width: 30px; height: 30px; }
 #rail .rSp { flex: 1; }
 /* Settings: a place of its own, over whatever was open */
 #settingsView { position: fixed; z-index: 34; inset: 0 0 0 var(--rail-w); overflow-y: auto;
@@ -2408,7 +2463,7 @@ img.thumbWait, img.thumbWait.thumb { color: transparent; }
           border-right: 0; border-top: 1px solid var(--line); }
   #rail .rMark, #rail .rSp { display: none; }
   #rail .ri { width: auto; min-width: 56px; padding: 4px 6px; gap: 3px; margin: 0; }
-  #rail .ri.on { box-shadow: inset 0 2px 0 var(--periwinkle); }
+  #rail .ri.on { box-shadow: inset 0 2px 0 var(--rail-on-mark); }
   #rail [data-rail=home] { order: 1; } #rail [data-rail=projects] { order: 2; }
   #rail [data-rail=new] { order: 3; } #rail [data-rail=library] { order: 4; }
   #rail [data-rail=settings] { order: 5; }
@@ -2471,7 +2526,7 @@ body.boardFocus #pieces, body.drafting #pieces { display: none; }
 #pjFind { display: flex; align-items: center; gap: 12px; }
 #pjSearch { flex: 1; min-width: 0; max-width: 560px; padding: 11px 14px; font-size: var(--fs-m); }
 #pjCount { color: var(--tx3); font-size: var(--fs-s); white-space: nowrap; }
-#catChips .catChip[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+#catChips .catChip[aria-pressed="true"] { background: var(--acc); border-color: var(--acc-line); color: var(--acc-text); }
 #gallery .pjLib { margin: 34px 0 0; color: var(--tx1); font-size: var(--fs-l); font-weight: 600; }
 #gallery .gcat.mine h2 { color: var(--tx1); }
 #gallery [hidden], #homeMine[hidden] { display: none !important; }
@@ -2483,7 +2538,7 @@ body.boardFocus #pieces, body.drafting #pieces { display: none; }
 /* ---- the Print sheet: one Print, one place ---- */
 #printSheet { position: fixed; z-index: 38; top: 0; right: 0; bottom: var(--tab-h); width: min(520px, 100vw);
               display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 18px; overflow-y: auto;
-              background: var(--bg1); border-left: 1px solid var(--line2); box-shadow: -30px 0 60px rgba(0,0,0,.5); }
+              background: var(--bg1); border-left: 1px solid var(--line2); box-shadow: var(--shadow-side); }
 #printSheet[hidden] { display: none; }
 #psHead { display: flex; align-items: flex-start; gap: 12px; }
 #psHead > div { flex: 1; min-width: 0; }
@@ -2494,7 +2549,7 @@ body.boardFocus #pieces, body.drafting #pieces { display: none; }
 #psRows { display: flex; flex-direction: column; }
 .psRow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 52px 64px 32px; gap: 8px;
          align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
-.psRow .psChk { width: 18px; height: 18px; margin: 0; accent-color: var(--acc); }
+.psRow .psChk { width: 18px; height: 18px; margin: 0; accent-color: var(--acc-line); }
 .psRow .stepGo { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 2px; border: 0;
                  background: none; color: var(--tx1); text-align: left; font-weight: 600; }
 .psRow .stepGo .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

@@ -16,16 +16,20 @@
     var b = document.createElement('base');
     b.href = root;
     document.head.appendChild(b);
+    // the stylesheet and the icon are written here, from the root: written in
+    // the page, a browser's look-ahead fetched them at the address asked for
+    // (three 404s on every missing page) before this script had run
+    document.write('<link rel="icon" href="' + root + 'img/favicon.svg" type="image/svg+xml">' +
+                   '<link rel="stylesheet" href="' + root + 'site.css">');
+    window.__root = root;
   })();
 </script>
 <title>Page not found · Model &amp; Print</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="./"><img src="img/logo-light.svg" alt="Model &amp; Print" width="187" height="24"></a>
+  <a class="logo" href="./"><img data-root-src="img/logo-light.svg" alt="Model &amp; Print" width="187" height="24"></a>
   <nav class="nav" aria-label="Site">
     <a href="viewer/library.html">Library</a>
     <a class="hide-s" href="viewer/library.html#knowledge">Know-how</a>
@@ -45,7 +49,7 @@
 
 <footer class="foot"><div class="wrap">
   <div class="fBrand">
-    <a class="logo" href="./"><img src="img/logo-dark.svg" alt="Model &amp; Print" width="172" height="22"></a>
+    <a class="logo" href="./"><img data-root-src="img/logo-dark.svg" alt="Model &amp; Print" width="172" height="22"></a>
     <p>Useful things for your 3D printer, without a design program.</p>
   </div>
   <nav aria-label="The library"><b>The library</b>
@@ -60,5 +64,6 @@
   </nav>
   <small>No cookies, no tracking. &copy; 2026 Model &amp; Print</small>
 </div></footer>
+<script>for (const i of document.querySelectorAll('img[data-root-src]')) i.src = (window.__root || '') + i.dataset.rootSrc;</script>
 </body>
 </html>

@@ -10,14 +10,21 @@ const fmtTime = s => {
   return h ? `${h} h ${String(m).padStart(2, '0')} m` : `${m} min`;
 };
 
-// A price says its currency as a code before the number - "CAD 9.31", never
-// a bare "$" that could be any dollar. The code is the filament_price
-// setting's "currency", which the server always sends with the prices
-// (common.filament_prices); every price on every page goes through here.
+// A price says its currency before the number, in the mark that currency
+// uses - "C$9.31", never a bare "$" that could be any dollar, and never the
+// code "CAD 9.31", which a person outside Canada reads as the design program
+// (polishm 10). The currency is the filament_price setting's "currency", which
+// the server always sends with the prices (common.filament_prices); a code
+// with no mark here stays as its code ("SEK 9.31"). Every price on every page
+// goes through here.
+const MARK = { CAD: 'C$', USD: 'US$', AUD: 'A$', NZD: 'NZ$', HKD: 'HK$', SGD: 'S$', MXN: 'MX$',
+               EUR: '€', GBP: '£', JPY: '¥', INR: '₹' };
 const money = (v, prices) => {
   if (v == null) return '—';
   const cur = String((prices || {}).currency || '').trim();
-  return cur ? `${cur} ${v.toFixed(2)}` : v.toFixed(2);
+  if (!cur) return v.toFixed(2);
+  const mark = MARK[cur.toUpperCase()];
+  return mark ? `${mark}${v.toFixed(2)}` : `${cur} ${v.toFixed(2)}`;
 };
 
 function priceOf(grams, material, prices) {

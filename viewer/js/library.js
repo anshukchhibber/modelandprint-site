@@ -1,6 +1,6 @@
 import { $, el, phOnError } from './dom.js';
 import { fmtTime } from './making.js';
-import { getJSON, pageRail } from './links.js';
+import { keepTogether, getJSON, pageRail } from './links.js';
 import { copySheet } from './copysheet.js';
 import { siteChrome } from './sitebar.js';
 
@@ -68,7 +68,7 @@ function copyOne(proj) {
 
 function projectLink(p) {
   const img = phOnError(el('img', { alt: '', loading: 'lazy',
-    src: `data/thumb/${p.slug}.png` }));
+    src: `data/pic/card/${p.slug}.webp` }));
   const [cls, words] = proof(p);
   return el('a', { class: 'lCard', href: p.url, title: p.blurb || null,
                    dataset: { cat: p.category } },
@@ -130,7 +130,7 @@ function renderShelves() {
   const con = LIB.reference.find(x => x.slug === 'contributing');
   if (con) { $('lConA').href = 'article.html?ref=contributing'; $('lConLink').hidden = false; }
   showCategory('');
-  if (LIB.static) { $('lOpen').hidden = true; siteChrome(); }
+  if (LIB.static) { $('lOpen').remove(); siteChrome(); }   // no workshop behind the website
   pageRail(LIB.static);
 }
 
@@ -264,6 +264,7 @@ async function main() {
   renderShelves();
   wireSearch();
   $('lMain').removeAttribute('aria-busy');
+  keepTogether(document.body);
   document.body.classList.add('loaded');
   if (location.hash) {
     const t = document.getElementById(location.hash.slice(1));

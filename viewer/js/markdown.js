@@ -22,6 +22,15 @@ function safeUrl(u, base) {
 const slugify = t => t.toLowerCase().replace(/<[^>]+>/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
 
+// A web address written out in the text may break after its / . _ - ? = #
+// (a <wbr>), never inside a word: a phone broke "American_wire_gau|ge".
+// Works on ALREADY-ESCAPED text and leaves tags (and so every href) alone.
+function urlBreaks(html) {
+  return html.split(/(<[^>]+>)/).map(seg => seg.startsWith('<') ? seg
+    : seg.replace(/https?:\/\/[^\s<]+/gi, u => u.replace(/^(https?:\/\/)(.*)$/i, (m, sch, rest) =>
+      sch + rest.replace(/([/._\-?=#])(?=[^/._\-?=#])/g, '$1<wbr>')))).join('');
+}
+
 // inline markup on ALREADY-ESCAPED text; code spans are protected first
 function inline(text, base, opts) {
   const codes = [];
@@ -41,6 +50,7 @@ function inline(text, base, opts) {
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
        .replace(/(^|[^\w*])\*([^*\s][^*]*)\*(?!\w)/g, '$1<em>$2</em>')
        .replace(/(^|[^\w])_([^_\s][^_]*)_(?!\w)/g, '$1<em>$2</em>');
+  s = urlBreaks(s);
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[+i]}</code>`);
 }
 
@@ -141,4 +151,24 @@ function renderMarkdown(src, base = '', opts = null) {
   return { html: out.join('\n'), toc };
 }
 
-export { renderMarkdown, slugify };
+// A reply's own marks - **bold**, *italic*, `code` - as DOM nodes (text goes in
+// as text, never as HTML), keeping every line break and space of the reply:
+// the chat's plan bubble is pre-wrap text, so a block renderer would double its
+// spacing. A mark that never closes stays as the person typed it.
+function richInline(text) {
+  const frag = document.createDocumentFragment();
+  const re = /\*\*([^*\n]+?)\*\*|`([^`\n]+)`|(?<![*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g;
+  let at = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > at) frag.append(text.slice(at, m.index));
+    const tag = m[1] != null ? 'b' : m[2] != null ? 'code' : 'i';
+    const node = document.createElement(tag);
+    node.textContent = m[1] != null ? m[1] : m[2] != null ? m[2] : m[3];
+    frag.append(node);
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) frag.append(text.slice(at));
+  return frag;
+}
+
+export { renderMarkdown, richInline, slugify, urlBreaks };

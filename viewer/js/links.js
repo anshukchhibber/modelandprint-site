@@ -39,12 +39,83 @@ async function getJSON(url) {
   return res.json();
 }
 
-export { pageRail, baseOf, getJSON, linker, resolveRepo, slugOf };
+export { keepTogether, pageRail, baseOf, getJSON, linker, resolveRepo, slugOf };
+
+// Words a line must not part (the site review, 2026-11-28: "14 / kg",
+// "(grades / 1-2)", "License / 1.1", "Rack + lid (print / two)"). They are
+// wrapped in a no-wrap span (.nb, guide.css): the text itself is not
+// touched - a copy, a search and every test read the words as written.
+// Run once a page has drawn its text; code and preformatted text are left alone.
+const UNIT = '(?:mm|cm|km|m|kg|g|ml|L|V|W|A|Hz|N|h|min|ms|s|°C|°|%|ft|lb|oz|px)';
+const TOGETHER = [
+  // a number and its unit, a quantity in two units ("14 kg", "4 h 02 m")
+  new RegExp('\\d+(?:[.,]\\d+)? ' + UNIT + '(?: \\d+(?:[.,]\\d+)? ' + UNIT + ')*(?=$|[^\\p{L}\\p{N}])', 'gu'),
+  // a short number closing a phrase, with its word ("License 1.1", "grades 1-2)")
+  /\p{L}+ \d[\d.,–-]*\)?(?=$|[,;:.!?)])/gu,
+  // a short bracketed bit, with what it speaks of ("Size (mm)", "mm (0.35)")
+  /[\p{L}\p{N}]+ \([^()\s]{1,8}\)/gu,
+];
+const skip = n => !n.parentElement || n.parentElement.closest('code, pre, script, style, textarea, .nb');
+
+// wrap [a, b) of text node n in a no-wrap span
+function nowrap(n, a, b) {
+  const mid = a > 0 ? n.splitText(a) : n;
+  if (b - a < mid.textContent.length) mid.splitText(b - a);
+  const span = document.createElement('span');
+  span.className = 'nb';
+  mid.replaceWith(span);
+  span.append(mid);
+}
+
+function keepTogether(root) {
+  root = root || document.body;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (tw.nextNode()) texts.push(tw.currentNode);
+  for (const n of texts) {
+    if (skip(n)) continue;
+    const t = n.textContent, spans = [];
+    for (const re of TOGETHER) for (const m of t.matchAll(re)) spans.push([m.index, m.index + m[0].length]);
+    spans.sort((x, y) => x[0] - y[0]);
+    const merged = [];
+    for (const s of spans) {
+      const l = merged[merged.length - 1];
+      if (l && s[0] <= l[1]) l[1] = Math.max(l[1], s[1]); else merged.push([...s]);
+    }
+    for (const [a, b] of merged.reverse()) nowrap(n, a, b);    // from the end: earlier offsets hold
+  }
+  // a short label (a cell, a name, a badge: 80 letters or fewer) never leaves
+  // a short last word (3 letters or fewer) alone on its last line: it is kept
+  // with the word before it ("pressed in", "(print two)"), and with the one
+  // before a lone sign ("stand + lid", "on / off")
+  const bare = w => w.replace(/[^\p{L}\p{N}]/gu, '');
+  for (const el of root.querySelectorAll('*')) {
+    if (el.closest('code, pre, script, style, textarea, .nb')) continue;
+    const text = (el.textContent || '').trim();
+    if (!text || text.length > 80 || getComputedStyle(el).display === 'inline') continue;
+    const t2 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let last = null;
+    while (t2.nextNode()) if (t2.currentNode.textContent.trim()) last = t2.currentNode;
+    if (!last || skip(last)) continue;
+    const s = last.textContent, m = /(\S+)\s*$/.exec(s);
+    if (!m || !bare(m[1]).length || bare(m[1]).length > 3) continue;
+    // the words before it in the same text: one, or two when that one is a sign
+    const head = s.slice(0, m.index).replace(/\s+$/, '');
+    const w1 = /(\S+)$/.exec(head);
+    if (!w1) continue;
+    let start = w1.index;
+    if (!bare(w1[1])) {
+      const w2 = /(\S+)\s+$/.exec(head.slice(0, w1.index));
+      if (w2) start = w2.index;
+    }
+    nowrap(last, start, m.index + m[1].length);
+  }
+}
 
 // The app's rail on the library pages it serves (v10 L1): the same five
 // places as links, the Library marked. The static export has no app behind
 // it, so it gets no rail (isStatic). Relative links only: ./ is the app.
-const RAIL_HTML = '<a class="rMark" href="./" aria-label="Model &amp; Print, Home" title="Model &amp; Print - Home"><svg viewBox="14 8 100 100" width="30" height="30" aria-hidden="true"><defs><linearGradient id="tprail" gradientUnits="userSpaceOnUse" x1="100" y1="100" x2="98" y2="60"><stop offset="0" stop-color="#5163F7"/><stop offset=".55" stop-color="#5163F7"/><stop offset="1" stop-color="#A3AFFF"/></linearGradient></defs><path d="M98 64C92 88 76 104 56 104C36 104 24 94 24 80C24 66 36 58 48 50C60 42 64 34 64 26C64 18 58 12 50 12C42 12 36 18 36 26C36 38 50 52 100 100" fill="none" stroke="url(#tprail)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><rect x="86.5" y="31" width="23" height="13.5" rx="2" fill="#E8EBF7"/><path d="M90.5 44.5H105.5L100.6 58.6Q98 60.4 95.4 58.6Z" fill="#E8EBF7"/></svg></a><a class="ri rNew" data-rail="new" href="./#new"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></a><a class="ri" data-rail="home" href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="ri" data-rail="projects" href="./#projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Projects</span></a><a class="ri" data-rail="library" href="library.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.5 1-4 15-3.5-1z"/></svg><span>Library</span></a><span class="rSp" aria-hidden="true"></span><a class="ri" data-rail="settings" href="./#settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Settings</span></a>';
+const RAIL_HTML = '<a class="rMark" href="./" aria-label="Model &amp; Print, Home" title="Model &amp; Print - Home"><img src="favicon.svg" width="30" height="30" alt=""></a><a class="ri rNew" data-rail="new" href="./#new"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></a><a class="ri" data-rail="home" href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="ri" data-rail="projects" href="./#projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Projects</span></a><a class="ri" data-rail="library" href="library.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.5 1-4 15-3.5-1z"/></svg><span>Library</span></a><span class="rSp" aria-hidden="true"></span><a class="ri" data-rail="settings" href="./#settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Settings</span></a>';
 function pageRail(isStatic) {
   if (isStatic || document.getElementById('rail')) return;
   const nav = document.createElement('nav');

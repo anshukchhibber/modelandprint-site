@@ -1,6 +1,6 @@
 import { $, el, phOnError } from './dom.js';
 import { fmtTime } from './making.js';
-import { getJSON, pageRail } from './links.js';
+import { keepTogether, getJSON, pageRail } from './links.js';
 import { siteChrome } from './sitebar.js';
 
 // The print queue (viewer/queue.html): every piece with what a print of it
@@ -56,7 +56,7 @@ function recorder(r, li) {
 
 function row(r) {
   const img = phOnError(el('img', { alt: '', loading: 'lazy',
-    src: 'data/thumb/file/' + encodeURIComponent(r.print.replace(/\.stl$/, '')) + '.png' }));
+    src: 'data/pic/file/' + encodeURIComponent(r.print.replace(/\.stl$/, '')) + '.webp' }));
   const p = r.proof;
   const li = el('li', { class: 'qRow' + (r.test ? ' test' : ''),
     dataset: { id: r.project + '|' + r.key, cat: r.category } });
@@ -137,6 +137,7 @@ async function main() {
   chips();
   render();
   $('qMain').removeAttribute('aria-busy');
+  keepTogether(document.body);
   document.body.classList.add('loaded');
 }
 

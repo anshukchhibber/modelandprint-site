@@ -1,7 +1,7 @@
 import { renderMarkdown } from './markdown.js';
-import './toolpath.js';                     // window.Toolpath: the light preview's drawing
+import { DEFAULT_LOOK, dress, frame as frameCamera, material, tone } from './modellook.js';
 import { fmtTime, money as moneyOf } from './making.js';
-import { baseOf, getJSON, linker, pageRail, slugOf } from './links.js';
+import { keepTogether, baseOf, getJSON, linker, pageRail, slugOf } from './links.js';
 import { siteChrome } from './sitebar.js';
 
 // The visual print guide (viewer/guide.html?project=X): the finished piece in
@@ -13,11 +13,6 @@ import { siteChrome } from './sitebar.js';
 // there is no workshop to open).
 const $ = id => document.getElementById(id);
 let project = new URLSearchParams(location.search).get('project') || '';
-// one colour a piece in the 3D view and its list (the brand's cobalt first)
-const PALETTE = ['#7D8CFF', '#2EC8B6', '#F2B24A', '#B48CF2', '#F06565',
-                 '#46D08F', '#7FE0FF', '#A3AFFF', '#F08FB0', '#9FD36B'];
-// the stage's own tokens (styles.css :root: the 3D view stays dark on a light page)
-const tok = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
 let CUR = '', STATIC = false;
 
 function h(tag, props, ...kids) {           // text always as text nodes
@@ -150,10 +145,13 @@ function mainLines(real) {
 }
 
 // ---- pieces in print order -------------------------------------------------------
-const colorOf = new Map();                // design key -> palette colour
+// design key -> its tone of the model look, in the order the pictures use:
+// the overview's pieces first, then the rest (a list dot = the piece in 3D)
+const colorOf = new Map(), keyOrder = [];
 function renderPieces(g) {
-  let ci = 0;
-  for (const p of g.pieces) if (!p.test) colorOf.set(p.key, PALETTE[ci++ % PALETTE.length]);
+  for (const it of g.overview.items) if (!keyOrder.includes(it.key)) keyOrder.push(it.key);
+  for (const p of g.pieces) if (!p.test && !keyOrder.includes(p.key)) keyOrder.push(p.key);
+  keyOrder.forEach((k, i) => colorOf.set(k, tone(DEFAULT_LOOK, i)));
   const real = g.pieces.filter(p => !p.test);
   const shared = new Set(mainLines(real));
   $('gPiecesSub').textContent = g.overview.kind === 'lineup'
@@ -163,12 +161,13 @@ function renderPieces(g) {
       (g.overview.kind === 'assembly' ? ' — they assemble into the finished piece above.' : '.');
   $('gPieces').replaceChildren(...g.pieces.map((p, i) => {
     const img = h('img', { alt: '', loading: 'lazy',
-      src: 'data/thumb/file/' + encodeURIComponent(p.print.replace(/\.stl$/, '')) + '.png' });
+      src: 'data/pic/file/' + encodeURIComponent(p.print.replace(/\.stl$/, '')) + '.webp' });
     img.onerror = () => { img.remove(); };
     const stat = (k, v) => h('span', { class: 'gPs' }, h('b', { text: v }), ' ' + k);
-    const li = h('li', { class: 'gPiece' + (p.test ? ' test' : ''), 'data-key': p.key },
-      h('a', { class: 'gPieceLink', href: workshopUrl(p),
-               title: STATIC ? 'Download this print file' : 'Open this piece in the workshop' },
+    // the website: the card shows THIS piece in the 3D view at the top (the
+    // downloads are the labelled links under it); the app: it opens the piece
+    const link = h('a', { class: 'gPieceLink', href: STATIC ? '#gStage' : workshopUrl(p),
+                          title: STATIC ? 'Show this piece in 3D' : 'Open this piece in the workshop' },
         h('div', { class: 'gPieceImg' }, img,
           h('span', { class: 'gStep', text: p.test ? 'print first' : `${i + 1 - g.pieces.filter(q => q.test).length}` })),
         h('div', { class: 'gPieceBody' },
@@ -197,8 +196,10 @@ function renderPieces(g) {
           h('div', { class: 'gPieceStats' },
             stat('', fmtTime(p.sec)), stat(p.material, p.g != null ? `${p.g.toFixed(0)} g` : '—'),
             stat('', money(p.cost)),
-            p.copies > 1 ? h('span', { class: 'gCopies', text: `× ${p.copies}` }) : null))),
-      // the website: the files themselves, said in words (the card downloads the STL)
+            p.copies > 1 ? h('span', { class: 'gCopies', text: `× ${p.copies}` }) : null)));
+    if (STATIC) link.addEventListener('click', e => { e.preventDefault(); showPiece(p.key); });
+    const li = h('li', { class: 'gPiece' + (p.test ? ' test' : ''), 'data-key': p.key }, link,
+      // the website: the files themselves, said in words - the only downloads
       STATIC ? h('p', { class: 'gDl' },
         h('a', { href: '../stl/' + encodeURIComponent(p.print), download: '',
                  text: 'Download the model (STL)' }),
@@ -296,19 +297,24 @@ function renderDoc(g) {
 // print files are not fetched just to read a guide.
 let THREE, OrbitControls, STLLoader, raycaster;
 let scene, camera, renderer, controls, meshes = [], hotKey = null;
+// the piece a click chose to show (the website): it stays lit after a hover
+let chosen = null;
+// the website's "open the 3D view" (lightStage): it loads on the first ask
+let open3d = null;
 
 function highlight(key, fromScene) {
   hotKey = key;
+  const lit = key || chosen;
   for (const m of meshes) {
-    const on = key && m.userData.key === key;
+    const on = lit && m.userData.key === lit;
     m.material.emissive.set(on ? 0x2a2a2a : 0x000000);
-    m.material.opacity = key && !on ? 0.35 : 1;
-    m.material.transparent = !!(key && !on);
+    m.material.opacity = lit && !on ? 0.35 : 1;
+    m.material.transparent = !!(lit && !on);
   }
   for (const li of document.querySelectorAll('.gPiece'))
-    li.classList.toggle('hot', !!key && li.dataset.key === key);
+    li.classList.toggle('hot', !!lit && li.dataset.key === lit);
   const tag = $('gTag');
-  const m = meshes.find(x => x.userData.key === key);
+  const m = meshes.find(x => x.userData.key === lit);
   tag.textContent = m ? m.userData.label : '';
   tag.classList.toggle('on', !!m);
   draw();                           // the tint changed: one frame
@@ -327,14 +333,7 @@ async function initScene(g) {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // a phone draws half the pixels of 2x
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(32, 1, 1, 20000);
-  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x20242c, 1.15));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
-  key.position.set(1, -1.4, 1.8);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8fb8ff, 0.6);
-  rim.position.set(-1.5, 1.2, 0.6);
-  scene.add(rim);
+  camera = new THREE.PerspectiveCamera(30, 4 / 3, 1, 20000);   // the pictures' lens (modellook)
   controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -349,8 +348,8 @@ async function initScene(g) {
   // watering jug's are 9 MB): the stage is never an empty box
   const poster = new Image();
   poster.className = 'gPoster'; poster.alt = ''; poster.decoding = 'async';
-  if (!$('gStage').classList.contains('light')) {   // the light preview stands in itself
-    poster.src = 'data/thumb/' + slugOf(project) + '.png';
+  if (!$('gStage').classList.contains('light')) {   // the website's stage shows it already
+    poster.src = 'data/pic/' + slugOf(project) + '.webp';
     $('gStage').prepend(poster);
   }
 
@@ -362,11 +361,9 @@ async function initScene(g) {
   for (const it of g.overview.items) {
     const geo = cache.get(it.file);
     if (!geo) continue;
-    const mat = new THREE.MeshStandardMaterial({
-      color: colorOf.get(it.key) || tok('--model', '#92A9CC'), roughness: 0.5, metalness: 0.05,
-      side: THREE.DoubleSide });
-    const m = new THREE.Mesh(geo, mat);
+    const m = new THREE.Mesh(geo, material(THREE, DEFAULT_LOOK, Math.max(0, keyOrder.indexOf(it.key))));
     m.applyMatrix4(new THREE.Matrix4().set(...it.matrix));
+    m.castShadow = true; m.receiveShadow = true;
     m.userData = { key: it.key, label: it.label };
     scene.add(m);
     meshes.push(m);
@@ -374,29 +371,21 @@ async function initScene(g) {
   const box = new THREE.Box3();
   for (const m of meshes) box.expandByObject(m);
   if (box.isEmpty()) { $('gStage').hidden = true; return; }
-  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-  const r = Math.max(s.x, s.y, s.z);
-  // a soft floor disc under the piece
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 64),
-    new THREE.MeshBasicMaterial({ color: tok('--stage-bg', '#0B0D17'), transparent: true, opacity: 0.6 }));
-  floor.position.set(c.x, c.y, box.min.z - 0.5);
-  scene.add(floor);
-  controls.target.copy(c);
-  // wall pieces (thin in depth) face you; everything else in a 3/4 view
-  const flat = s.y < 0.15 * Math.max(s.x, s.z);
-  camera.position.set(c.x + r * (flat ? 0.35 : 1.0), c.y - r * (flat ? 2.1 : 1.45),
-                      c.z + r * (flat ? 0.25 : 0.85));
-  camera.up.set(0, 0, 1);
-  camera.near = r / 100; camera.far = r * 40;
+  // the same studio, shadow and framing as the piece's picture
+  dress(THREE, renderer, scene, box, DEFAULT_LOOK);
+  controls.target.copy(frameCamera(THREE, camera, box, canvas.clientWidth / canvas.clientHeight || 4 / 3));
   controls.update();
 
+  let sized = '';                                // the canvas size the view is drawn at
   const size = () => {
     const w = canvas.clientWidth, hh = canvas.clientHeight;
+    if (w + 'x' + hh === sized) return false;
+    sized = w + 'x' + hh;
     renderer.setSize(w, hh, false);
     camera.aspect = w / hh;
     camera.updateProjectionMatrix();
+    return true;
   };
-  new ResizeObserver(size).observe(canvas);
   size();
 
   canvas.addEventListener('pointermove', e => {
@@ -412,16 +401,25 @@ async function initScene(g) {
   canvas.addEventListener('pointerleave', () => highlight(null, false));
   canvas.addEventListener('click', () => {
     const p = hotKey && window.__guidePieces.find(x => x.key === hotKey);
-    if (p) location.href = workshopUrl(p);
+    if (!p) return;
+    if (STATIC) showPiece(p.key);                // the website: that piece, here
+    else location.href = workshopUrl(p);         // the app: the piece in the workshop
   });
   // Drawn on demand (perf, 2026-10-19): the page drew every frame for as
   // long as it was open - 360 draw calls a second on an idle guide. Now a
   // frame is drawn when something changed (a drag, the damping settling, a
   // hover, a resize) and while the piece turns: one slow turn to show
   // itself (SPIN_MS), only while the view is on screen, then it holds still.
-  const SPIN_MS = 12000;
+  // A glide (after a drag, or after the turn) also ends by the clock
+  // (GLIDE_MS): damping alone eases out over ~120 frames - 2 s at 60 a
+  // second, a minute where frames are slow - and the last of it, too small
+  // to see, is applied at once.
+  const SPIN_MS = 12000, GLIDE_MS = 1200;
   let raf = 0, needs = true, onScreen = true;
   let spinEnd = 0;                               // by the clock, whatever the frame rate
+  let glideEnd = 0, held = false;
+  controls.addEventListener('start', () => { held = true; glideEnd = 0; });
+  controls.addEventListener('end', () => { held = false; glideEnd = performance.now() + GLIDE_MS; });
   if (!still) {
     const wake = () => {
       ['pointermove', 'scroll', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, wake));
@@ -434,7 +432,18 @@ async function initScene(g) {
   }
   const frame = () => {
     raf = 0;
-    if (controls.autoRotate && (performance.now() > spinEnd || !onScreen)) controls.autoRotate = false;
+    const now = performance.now();
+    if (controls.autoRotate && (now > spinEnd || !onScreen)) {
+      controls.autoRotate = false;
+      glideEnd = now + GLIDE_MS;
+    }
+    if (glideEnd && !held && now > glideEnd) {
+      glideEnd = 0;
+      controls.enableDamping = false;            // what is left of the glide, at once
+      controls.update();
+      controls.enableDamping = true;
+      needs = true;
+    }
     const moved = controls.update();
     if (needs || moved || controls.autoRotate) {
       renderer.render(scene, camera);
@@ -447,10 +456,14 @@ async function initScene(g) {
   };
   draw = () => { needs = true; if (!raf) raf = requestAnimationFrame(frame); };
   controls.addEventListener('change', draw);
-  new ResizeObserver(draw).observe(canvas);
+  // a redraw only for a real change: each observer also reports once when
+  // it starts, and those reports were two more frames at load (seconds of
+  // work where frames are slow)
+  new ResizeObserver(() => { if (size()) draw(); }).observe(canvas);
   new IntersectionObserver(es => {
+    const was = onScreen;
     onScreen = es.some(e => e.isIntersecting);
-    if (onScreen) draw();
+    if (onScreen && !was) draw();
   }).observe(canvas);
   canvas.dataset.draws = '0';           // a mirror for tests: frames drawn so far
   const render0 = renderer.render.bind(renderer);
@@ -482,51 +495,62 @@ async function stlBytes(f) {
   return res.arrayBuffer();
 }
 
-// The website's guide opens on a light preview: the piece drawn as its print
-// layers (data/layers/<slug>.json, a few dozen KB cut from the same overview
-// as its picture), still until the visitor's first sign of life, then it
-// prints itself once and holds still. "Open in 3D" loads the real view.
+// The website's guide opens on the piece's picture - made at build time in the
+// same look as the 3D view (src/model_pictures.py), so opening the 3D changes
+// nothing but that it turns - and a click on it (or "Open in 3D", or a piece's
+// card) loads the real view: its code and print files are not fetched just to
+// read a guide.
 async function lightStage(g) {
   const st = $('gStage');
   st.classList.add('light');
-  const sketch = h('canvas', { class: 'gSketch', 'aria-hidden': 'true' });
-  st.prepend(sketch);
+  const shot = h('img', { class: 'gShot', alt: '', decoding: 'async',
+                          src: 'data/pic/' + slugOf(project) + '.webp' });
+  st.prepend(shot);
   const open = h('button', { class: 'gOpen3d', type: 'button', text: 'Open in 3D' });
   st.append(open);
-  $('gHint').textContent = 'drawn from its print files';
-  const tp = new window.Toolpath(sketch, { tilt: 22, fit: .82, spin: .2, fps: 24 });
-  open.onclick = async () => {
+  $('gHint').textContent = '';
+  let opening = null;
+  open3d = () => opening || (opening = (async () => {
     open.disabled = true;
     open.textContent = 'Opening 3D…';
     try {
       await initScene(g);
-      tp.turning = false;
-      sketch.remove();
+      shot.remove();
       open.remove();
       st.classList.remove('light');
-      $('gHint').textContent = 'drag to turn · hover a piece';
+      $('gHint').textContent = 'drag to turn · click a piece';
     } catch (e) {
       console.warn('guide 3D:', e);
       open.disabled = false;
       open.textContent = 'Open in 3D';
+      opening = null;
+      throw e;
     }
-  };
-  try {
-    tp.model = await window.Toolpath.load('data/layers/' + slugOf(project) + '.json');
-  } catch (e) {
-    return;                                 // the button still opens the real view
+  })());
+  open.onclick = () => open3d().catch(() => {});
+  st.addEventListener('click', e => {
+    if (st.classList.contains('light') && e.target !== open) open3d().catch(() => {});
+  });
+}
+
+// The website: show one piece in the 3D view at the top - open it if it is
+// not open yet, frame that piece, light it, and bring the view on screen.
+async function showPiece(key) {
+  if (open3d) {
+    try { await open3d(); } catch (e) { return; }
   }
-  tp.progress = 1; tp.angle = -.55; tp.draw();
-  if (window.Toolpath.reduce) return;
-  const evs = ['pointermove', 'scroll', 'touchstart', 'keydown'];
-  const wake = async () => {
-    evs.forEach(t => removeEventListener(t, wake));
-    if (!sketch.isConnected) return;
-    tp.progress = 0; tp.turning = true;
-    await tp.to('progress', 1, 2400, k => k);
-    setTimeout(() => { tp.turning = false; }, 2500);
-  };
-  evs.forEach(t => addEventListener(t, wake, { passive: true }));
+  if (!meshes.length) return;
+  chosen = key;
+  const box = new THREE.Box3();
+  for (const m of meshes) if (m.userData.key === key) box.expandByObject(m);
+  if (!box.isEmpty()) {
+    controls.autoRotate = null;                  // a chosen piece holds still: no slow turn after
+    controls.target.copy(frameCamera(THREE, camera, box, camera.aspect));
+    controls.update();
+  }
+  highlight(null, false);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('gStage').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
 }
 
 async function main() {
@@ -562,6 +586,7 @@ async function main() {
     if (location.hash === '#brief') $('brief').scrollIntoView();
   }
   $('gMain').removeAttribute('aria-busy');
+  keepTogether(document.body);
   document.body.classList.add('loaded');
   if (STATIC) lightStage(g);
   else initScene(g).catch(e => { console.warn('guide 3D:', e); $('gStage').hidden = true; });

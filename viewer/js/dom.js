@@ -56,10 +56,12 @@ function fitToasts() {
 }
 
 // Missing/failed thumbnails become a neutral cube tile (layout stays put).
-const THUMB_PH = 'data:image/svg+xml,' + encodeURIComponent(
+// Its line is the quiet text colour, read from the settings when first needed.
+let thumbPh = '';
+const THUMB_PH = () => thumbPh || (thumbPh = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">' +
   '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9" ' +
-  'fill="none" stroke="#7C84A3" stroke-width="1.3" stroke-linejoin="round"/></svg>');
+  `fill="none" stroke="${cssVar('--tx3')}" stroke-width="1.3" stroke-linejoin="round"/></svg>`));
 
 function phOnError(im) {
   // until the picture arrives a quiet placeholder stands in its box, never an
@@ -68,7 +70,7 @@ function phOnError(im) {
   im.addEventListener('load', () => im.classList.remove('thumbWait'), { once: true });
   im.onerror = () => {
     im.onerror = null;
-    im.src = THUMB_PH;
+    im.src = THUMB_PH();
     im.classList.remove('thumbWait');
     im.classList.add('ph');
   };

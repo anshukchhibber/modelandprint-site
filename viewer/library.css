@@ -50,17 +50,19 @@
          transition: border-color .15s, transform .15s, box-shadow .15s; }
 .lCard:hover { border-color: var(--hi-line); transform: translateY(-2px); box-shadow: var(--shadow); }
 .lCard:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-.lCardImg { aspect-ratio: 16 / 10; border-radius: 15px 15px 0 0; overflow: hidden;
+/* a model picture (src/model_pictures.py) is 4:3 on the model look's paper:
+   it fills its frame, whatever the screen */
+.lCardImg { aspect-ratio: 4 / 3; border-radius: 15px 15px 0 0; overflow: hidden;
             display: grid; place-items: center;
-            background: var(--thumb-png); }
-.lCardImg img { width: 78%; height: 86%; object-fit: contain; }
+            background: var(--look-paper); }
+.lCardImg img { width: 100%; height: 100%; object-fit: cover; }
 .lCardImg img.ph { width: 40px; height: 40px; opacity: .6; }
 .lCardBody { display: flex; flex-direction: column; gap: 5px; padding: 13px 15px 15px;
              flex: 1; min-width: 0; }
 .lCat { color: var(--hi); font-size: var(--fs-2xs); text-transform: uppercase;
         letter-spacing: 1.2px; font-weight: 700; }
 .lName { color: var(--tx0); font-size: var(--fs-l); font-weight: 680; line-height: 1.25;
-         overflow-wrap: anywhere; }
+         overflow-wrap: break-word; }
 .lBlurb { color: var(--tx2); font-size: var(--fs-s); line-height: 1.5;
           display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
           overflow: hidden; }
@@ -100,14 +102,17 @@
             font-weight: 700; text-transform: uppercase; letter-spacing: 1.1px; color: var(--tx3); }
 .lHitKind.k-project { color: var(--acc); }
 .lHitKind.k-article { color: var(--hi); }
-.lHitTitle { color: var(--tx0); font-weight: 650; overflow-wrap: anywhere; }
+.lHitTitle { color: var(--tx0); font-weight: 650; overflow-wrap: break-word; }
 .lHitSec { color: var(--tx2); font-weight: 500; }
-.lHitText { color: var(--tx2); font-size: var(--fs-s); line-height: 1.55; overflow-wrap: anywhere; }
+.lHitText { color: var(--tx2); font-size: var(--fs-s); line-height: 1.55; overflow-wrap: break-word; }
 .lHitText mark { background: color-mix(in srgb, var(--hi) 30%, transparent); color: var(--tx0);
                  border-radius: 3px; padding: 0 2px; }
 
 /* ---- an article page ---- */
 .aHead { max-width: 860px; }
+/* the article's column is never wider than the screen: a wide table scrolls
+   in its own box (guide.css .mdTable) */
+.aBody { min-width: 0; }
 .aHead h1 { margin: 8px 0 12px; font-size: clamp(28px, 4vw, 44px); line-height: 1.1;
             font-weight: 750; letter-spacing: -0.6px; color: var(--tx0); }
 .aTags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
@@ -121,21 +126,21 @@
 .aNavK { display: block; color: var(--tx3); font-size: var(--fs-2xs); text-transform: uppercase;
          letter-spacing: 1.1px; font-weight: 700; }
 .aNavT { display: block; margin-top: 3px; color: var(--tx0); font-weight: 650;
-         overflow-wrap: anywhere; }
+         overflow-wrap: break-word; }
 .aSources { margin-top: 44px; padding: 18px 20px; border-radius: 14px; background: var(--bg1);
             border: 1px solid var(--line); max-width: 76ch; }
 .aSources h2 { font-size: var(--fs-m); text-transform: uppercase; letter-spacing: 1.1px;
                color: var(--tx3); font-weight: 700; }
 .aSources ul { list-style: none; margin-top: 10px; display: grid; gap: 6px; }
-.aSources li { color: var(--tx2); font-size: var(--fs-s); overflow-wrap: anywhere; }
+.aSources li { color: var(--tx2); font-size: var(--fs-s); overflow-wrap: break-word; }
 .aNote { margin-top: 12px; color: var(--tx3); font-size: var(--fs-s); line-height: 1.5; }
 .gDoc ul ul, .gDoc ol ol, .gDoc ul ol, .gDoc ol ul { margin-top: 6px; }
 
 @media (max-width: 600px) {
   .lGrid, .lArts { grid-template-columns: 1fr; }
   .lCard:not(.lArt) { flex-direction: row; }
-  .lCardImg { flex: 0 0 104px; aspect-ratio: auto; border-radius: 15px 0 0 15px; }
-  .lCardImg img { width: 84%; height: 84%; }
+  .lCardImg { flex: 0 0 128px; aspect-ratio: 4 / 3; align-self: center; margin-left: 10px;
+              border-radius: 12px; }
   .lHit a { grid-template-columns: 1fr; }
   .lHitKind { grid-row: auto; }
 }
@@ -152,14 +157,14 @@
         background: var(--bg1); }
 .qRow.test { border-style: dashed; border-color: var(--warn-line-hi); }
 .qRow.just { border-color: var(--good); border-style: solid; }
-.qImg { aspect-ratio: 1; border-radius: 10px; overflow: hidden; display: grid;
-        place-items: center; background: var(--thumb-png); }
-.qImg img { width: 86%; height: 86%; object-fit: contain; }
+.qImg { aspect-ratio: 4 / 3; align-self: start; border-radius: 10px; overflow: hidden; display: grid;
+        place-items: center; background: var(--look-paper); }
+.qImg img { width: 100%; height: 100%; object-fit: cover; }
 .qImg img.ph { width: 32px; height: 32px; opacity: .6; }
 .qBody { min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
 .qHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; width: 100%; }
 .qName { color: var(--tx0) !important; font-weight: 650; text-decoration: none;
-         overflow-wrap: anywhere; }
+         overflow-wrap: break-word; }
 .qName:hover { text-decoration: underline; }
 .qPiece { color: var(--tx1); font-weight: 500; }
 .qHead .lTakes { margin-top: 0; color: var(--tx2); }
@@ -211,5 +216,15 @@
 .gDl a { display: inline-flex; align-items: center; min-height: 32px; }
 @media (max-width: 600px) {
   .sFoot small { margin-left: 0; }
+  /* a thumb, not a mouse: a link on its own (the footer's, a list of
+     sources or of further reading) is a 40 px row; a link inside a sentence
+     stays part of it */
+  /* an inline block, not a flex box: a link that is a whole sentence (a
+     source) wraps inside it like text; its padding makes the 40 px and
+     grows its line, so the links of a list never overlap */
+  .sFoot a, .aSources li > a, .gDoc li > a:only-child, .gDoc td > a:only-child,
+  .lRefs li > a { display: inline-block; padding-block: 12px; min-width: 40px;
+                  max-width: 100%; overflow-wrap: break-word; }
+  .lQueue { display: inline-flex; align-items: center; min-height: 40px; }
   .gDl a { min-height: 40px; }
 }

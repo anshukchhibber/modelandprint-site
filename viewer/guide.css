@@ -1,11 +1,14 @@
 /* The visual print guide (guide.html). Reuses styles.css's tokens; the app
-   shell's fixed layout doesn't apply here - this page scrolls like a page. */
+   shell's fixed layout doesn't apply here - this page scrolls like a page.
+   Long words (a file name, a link) break with overflow-wrap: break-word, never
+   `anywhere`: `anywhere` lets a box shrink to one letter's width, and a phone
+   squeezed a table's first column to a letter a line (2026-11-28). */
 html:has(body.guide), body.guide { height: auto; overflow: auto; }
 body.guide {
   min-height: 100vh;
   background:
-    radial-gradient(1200px 520px at 70% -120px, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%),
-    radial-gradient(900px 480px at 0% 0%, color-mix(in srgb, var(--hi) 7%, transparent), transparent 70%),
+    radial-gradient(1200px 520px at 70% -120px, var(--wash-warm), transparent 70%),
+    radial-gradient(900px 480px at 0% 0%, var(--wash-cool), transparent 70%),
     var(--bg0);
   font-size: var(--fs-ml);
 }
@@ -30,8 +33,17 @@ body.guide a { color: var(--acc); }
 .gOpen:hover { border-color: var(--hi-text-hi); }
 
 .gMain { max-width: 1180px; margin: 0 auto; padding: 36px 20px 96px; }
+/* headings break where they read well, not where the last line runs out;
+   the rest leaves no word alone on a last line */
+body.guide { text-wrap: pretty; }
+/* words a line must not part (links.js keepTogether): "14 kg", "License 1.1" */
+.nb { white-space: nowrap; }
+body.guide h1, body.guide h2, body.guide h3 { text-wrap: balance; }
 
 /* ---- hero ---- */
+/* the stage, a piece's picture and every picture frame are the model look's
+   paper (--look-*): the picture fills its frame and "Open in 3D" draws on the
+   same paper, so nothing changes colour on a click */
 .gHero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
          gap: 40px; align-items: center; }
 .gCat { display: inline-block; color: var(--hi); font-size: var(--fs-xs);
@@ -61,20 +73,22 @@ a.gBadge:hover { border-color: var(--tx2); }
 .gTs { color: var(--tx3); font-size: var(--fs-xs); }
 
 .gStage { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: 20px;
-          overflow: hidden; border: 1px solid var(--line);
-          background: radial-gradient(60% 55% at 50% 62%, var(--stage-glow), transparent 70%),
-                      var(--stage-bg); }
+          overflow: hidden; border: 1px solid var(--line); background: var(--look-bg);
+          box-shadow: var(--shadow-s); }
 .gStage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 /* the website's light preview: the piece drawn as its print layers, and the
    button that loads the real 3D view (guide.js lightStage) */
-.gStage .gSketch { position: absolute; inset: 0; pointer-events: none; }
+.gStage .gShot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                 pointer-events: none; }
 .gOpen3d { position: absolute; right: 14px; bottom: 14px; min-height: 40px; padding: 9px 16px;
-           border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22);
-           background: rgba(11, 13, 23, .78); color: #fff; font: 600 var(--fs-s)/1.2 var(--font-text);
-           cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.gOpen3d:hover { background: rgba(81, 99, 247, .85); }
+           border-radius: 999px; border: 1px solid var(--acc); background: var(--acc);
+           color: var(--acc-text); font: 600 var(--fs-s)/1.2 var(--font-text);
+           cursor: pointer; box-shadow: var(--shadow-s); }
+.gOpen3d:hover { background: var(--acc-hi); border-color: var(--acc-hi); }
 .gOpen3d:disabled { opacity: .7; cursor: default; }
 .gStage.light .gHint { left: 16px; transform: none; bottom: 22px; }
+/* the website's picture is the way in: a click on it opens the 3D view */
+.gStage.light { cursor: pointer; }
 /* the piece's picture while the 3D files download (guide.js initScene) */
 .gPoster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
            pointer-events: none; }
@@ -109,8 +123,8 @@ a.gBadge:hover { border-color: var(--tx2); }
 .gPieceLink:focus-visible { outline-offset: -2px; border-radius: 16px; }
 .gPieceImg { position: relative; aspect-ratio: 4 / 3; border-radius: 15px 15px 0 0;
              overflow: hidden; display: grid; place-items: center;
-             background: var(--thumb-png); }
-.gPieceImg img { width: 82%; height: 82%; object-fit: contain; }
+             background: var(--look-paper); }
+.gPieceImg img { width: 100%; height: 100%; object-fit: cover; }
 .gStep { position: absolute; top: 10px; left: 10px; min-width: 26px; height: 26px;
          padding: 0 8px; border-radius: 999px; display: grid; place-items: center;
          background: var(--label-bg-a); border: 1px solid var(--line2);
@@ -124,18 +138,18 @@ a.gBadge:hover { border-color: var(--tx2); }
 .gOk { margin-left: auto; color: var(--good); }
 .gWarn { margin-left: auto; color: var(--warn); }
 .gPieceBlurb { margin-top: 4px; color: var(--tx2); font-size: var(--fs-s); line-height: 1.45; }
-.gOwn { margin-top: 6px; font-size: var(--fs-xs); color: var(--hi-text); overflow-wrap: anywhere; }
+.gOwn { margin-top: 6px; font-size: var(--fs-xs); color: var(--hi-text); overflow-wrap: break-word; }
 .gProof { margin-top: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--tx2); }
 .gMats { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px;
          font-size: var(--fs-s); color: var(--tx2); }
 .gMats:empty { display: none; }
 .gMats b { color: var(--tx1); }
-.gColours { margin-top: 6px; font-size: var(--fs-xs); color: var(--tx1); overflow-wrap: anywhere; }
+.gColours { margin-top: 6px; font-size: var(--fs-xs); color: var(--tx1); overflow-wrap: break-word; }
 .gColourRows { list-style: none; margin: 4px 0 0; padding: 0; font-size: var(--fs-xs); color: var(--tx1); }
-.gColourRows li { display: flex; align-items: center; gap: 6px; padding: 1px 0; overflow-wrap: anywhere; min-width: 0; }
+.gColourRows li { display: flex; align-items: center; gap: 6px; padding: 1px 0; overflow-wrap: break-word; min-width: 0; }
 .gCSw { flex: none; width: 10px; height: 10px; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--tx2) 50%, transparent); }
-.gMat { margin-top: 6px; font-size: var(--fs-xs); color: var(--tx2); overflow-wrap: anywhere; }
-.gMatWarn { margin-top: 6px; font-size: var(--fs-xs); color: var(--warn-text); overflow-wrap: anywhere; }
+.gMat { margin-top: 6px; font-size: var(--fs-xs); color: var(--tx2); overflow-wrap: break-word; }
+.gMatWarn { margin-top: 6px; font-size: var(--fs-xs); color: var(--warn-text); overflow-wrap: break-word; }
 .gThin { margin-top: 6px; font-size: var(--fs-xs); color: var(--tx2); line-height: 1.45; }
 .gHold { margin-top: 6px; font-size: var(--fs-xs); font-weight: 700; color: var(--warn-text); }
 .gProof.good { color: var(--good); }
@@ -153,7 +167,7 @@ a.gBadge:hover { border-color: var(--tx2); }
         border: 1px solid var(--line); }
 .gSet dt { color: var(--tx3); font-size: var(--fs-2xs); text-transform: uppercase;
            letter-spacing: 1.1px; font-weight: 700; }
-.gSet dd { margin-top: 4px; color: var(--tx0); font-weight: 600; overflow-wrap: anywhere; }
+.gSet dd { margin-top: 4px; color: var(--tx0); font-weight: 600; overflow-wrap: break-word; }
 
 /* ---- made from references ---- */
 .gReqs, .gLikes, .gMadeFrom { list-style: none; display: grid; gap: 10px; margin-top: 20px; }
@@ -165,13 +179,13 @@ a.gBadge:hover { border-color: var(--tx2); }
             letter-spacing: 1.1px; padding: 2px 7px; border-radius: 6px; }
 .gReqMark.ok { color: var(--good-text); background: var(--good-bg); }
 .gReqMark.bad { color: var(--bad-text); background: var(--bad-bg); }
-.gReqWhat { font-weight: 650; color: var(--tx0); overflow-wrap: anywhere; }
+.gReqWhat { font-weight: 650; color: var(--tx0); overflow-wrap: break-word; }
 .gReqNum, .gReqWords { margin-top: 4px; color: var(--tx2); font-size: var(--fs-s); line-height: 1.45;
-                       overflow-wrap: anywhere; }
+                       overflow-wrap: break-word; }
 .gReqNum { color: var(--tx1); }
-.gLike { color: var(--tx2); font-size: var(--fs-s); line-height: 1.45; overflow-wrap: anywhere; }
+.gLike { color: var(--tx2); font-size: var(--fs-s); line-height: 1.45; overflow-wrap: break-word; }
 .gFrom { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--tx2);
-         font-size: var(--fs-s); overflow-wrap: anywhere; min-width: 0; }
+         font-size: var(--fs-s); overflow-wrap: break-word; min-width: 0; }
 .gFromName { color: var(--tx0); font-weight: 600; }
 .gFromJob { color: var(--hi-text); }
 
@@ -182,13 +196,13 @@ a.gBadge:hover { border-color: var(--tx2); }
             border: 1px solid var(--line); min-width: 0; }
 .gBuyItem.opt { border-style: dashed; }
 .gBuyHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.gBuyName { font-weight: 650; color: var(--tx0); overflow-wrap: anywhere; }
+.gBuyName { font-weight: 650; color: var(--tx0); overflow-wrap: break-word; }
 .gBuyQty { color: var(--hi-text); font-weight: 700; font-size: var(--fs-s);
            font-variant-numeric: tabular-nums; }
 .gBuyOpt { color: var(--tx3); font-size: var(--fs-2xs); text-transform: uppercase;
            letter-spacing: 1.1px; font-weight: 700; }
 .gBuySpec { margin-top: 4px; color: var(--tx1); font-size: var(--fs-s); line-height: 1.45;
-            overflow-wrap: anywhere; }
+            overflow-wrap: break-word; }
 .gBuyWhy { margin-top: 4px; color: var(--tx2); font-size: var(--fs-s); line-height: 1.45; }
 .gSafety { list-style: none; margin-top: 14px; display: grid; gap: 6px; }
 .gSafety li { padding: 10px 14px; border-radius: 10px; background: var(--warn-bg);
@@ -206,7 +220,7 @@ a.gBadge:hover { border-color: var(--tx2); }
           border-left: 2px solid var(--line); }
 .gToc a:hover { color: var(--tx0) !important; border-left-color: var(--hi); }
 .gDoc { max-width: 76ch; min-width: 0; color: var(--tx1); line-height: 1.7;
-        font-size: var(--fs-l); overflow-wrap: anywhere; }
+        font-size: var(--fs-l); overflow-wrap: break-word; }
 .gDoc > * + * { margin-top: 14px; }
 .gDoc h1, .gDoc h2 { font-size: var(--fs-xl); margin-top: 36px; padding-top: 18px;
                      border-top: 1px solid var(--line); color: var(--tx0);
@@ -227,11 +241,14 @@ a.gBadge:hover { border-color: var(--tx2); }
 .gDoc blockquote { padding: 10px 16px; border-left: 3px solid var(--hi-line);
                    background: var(--hi-bg); border-radius: 0 10px 10px 0; color: var(--tx1); }
 .gDoc hr { border: 0; border-top: 1px solid var(--line); }
-.mdTable { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+/* a table wider than the column scrolls sideways in its own box, never the page */
+.mdTable { overflow-x: auto; max-width: 100%; border-radius: 12px; border: 1px solid var(--line); }
 .gDoc table { border-collapse: collapse; width: 100%; font-size: var(--fs-m); line-height: 1.5; }
 .gDoc th { text-align: left; color: var(--tx2); font-size: var(--fs-xs); text-transform: uppercase;
            letter-spacing: .8px; background: var(--bg2); }
-.gDoc th, .gDoc td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.gDoc th, .gDoc td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top;
+                     overflow-wrap: break-word; }
+.gDoc th { text-wrap: balance; }
 .gDoc tr:last-child td { border-bottom: 0; }
 .gDoc tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--bg1) 70%, transparent); }
 .gNone { color: var(--tx3); font-style: italic; }
@@ -242,13 +259,14 @@ a.gBadge:hover { border-color: var(--tx2); }
 @media (max-width: 900px) {
   .gHero { grid-template-columns: 1fr; gap: 24px; }
   .gStage { order: -1; }
-  .gDocWrap { grid-template-columns: 1fr; }
+  .gDocWrap { grid-template-columns: minmax(0, 1fr); }
   .gToc { display: none; }
 }
 @media (max-width: 600px) {
   .gMain { padding: 22px 16px 72px; }
   .gTop { padding: 6px 16px; flex-wrap: wrap; gap: 0 12px; }
   .gLogo img { height: 18px; }
+  .gLogo { align-items: center; min-height: 40px; }
   /* a thumb, not a mouse (G3): the header's links are 40 px each way */
   .gBack, .gLib, .gOpen { display: inline-flex; align-items: center; min-height: 40px; }
   .gOpen { padding-block: 0; }

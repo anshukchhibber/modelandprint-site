@@ -138,14 +138,19 @@
 
   /* Move a number to a value over ms; resolves when there. Under reduced
      motion it lands at once. */
+  // A newer tween of the same property, or stop(), ends the one before it
+  // where it is (the hero's stages can be tapped mid-way).
   Toolpath.prototype.to = function (prop, value, ms, ease) {
     var self = this, from = this[prop];
+    this._tw = this._tw || {};
+    var id = this._tw[prop] = (this._tw[prop] || 0) + 1;
     if (reduce || !ms) { this[prop] = value; this.draw(); return Promise.resolve(); }
     ease = ease || function (k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
     this._tweens++;
     return new Promise(function (done) {
       var t0 = performance.now();
       (function step(now) {
+        if (self._tw[prop] !== id) { self._tweens--; done(); return; }
         var k = Math.max(0, Math.min(1, (now - t0) / ms));   // a frame can be stamped before t0
         self[prop] = from + (value - from) * ease(k);
         if (k < 1) requestAnimationFrame(step);
@@ -153,6 +158,9 @@
       })(t0);
       self.wake();
     });
+  };
+  Toolpath.prototype.stop = function () {
+    for (var p in this._tw || {}) this._tw[p]++;
   };
 
   /* One frame. Every finished layer goes into five paths - the far side, and

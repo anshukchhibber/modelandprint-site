@@ -1,6 +1,6 @@
 import { $, el } from './dom.js';
-import { renderMarkdown } from './markdown.js';
-import { baseOf, getJSON, linker, pageRail } from './links.js';
+import { renderMarkdown, urlBreaks } from './markdown.js';
+import { keepTogether, baseOf, getJSON, linker, pageRail } from './links.js';
 import { siteChrome } from './sitebar.js';
 
 // One library article (viewer/article.html?a=<slug>) or one source document
@@ -22,11 +22,17 @@ function fail(msg) {
 
 function renderSources(a) {
   if (!a.sources.length) return;
+  // a label with a web address in it breaks after the address's punctuation
+  const words = text => {
+    const span = document.createElement('span');
+    span.innerHTML = urlBreaks(text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+    return span;
+  };
   $('aSrcList').replaceChildren(...a.sources.map(s => el('li', {},
     s.url ? el('a', { href: s.url, text: s.label,
                       target: /^https?:/.test(s.url) ? '_blank' : null,
                       rel: /^https?:/.test(s.url) ? 'noopener' : null })
-          : s.label)));
+          : words(s.label))));
   $('aNote').textContent = 'Numbers here are the ones Model & Print designs with, for a ' +
     'Bambu Lab P2S and a 0.4 mm nozzle. Treat them as starting values until a ' +
     'test piece confirms them on your printer.';
@@ -80,6 +86,7 @@ async function main() {
   // if that fetch fails, so the page still loads)
   if (kind === 'article') await renderNav();
   $('aMain').removeAttribute('aria-busy');
+  keepTogether(document.body);
   document.body.classList.add('loaded');
   if (location.hash) {
     const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
