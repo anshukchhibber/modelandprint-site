@@ -224,7 +224,7 @@
   /* an inline block, not a flex box: a link that is a whole sentence (a
      source) wraps inside it like text; its padding makes the 40 px and
      grows its line, so the links of a list never overlap */
-  .sFoot a, .aSources li > a, .gDoc li > a:only-child, .gDoc td > a:only-child,
+  .sFoot a, .aSources li > a, .gDoc li > a:only-child, .gDoc td a,
   .lRefs li > a { display: inline-block; padding-block: 12px; min-width: 40px;
                   max-width: 100%; overflow-wrap: break-word; }
   .lQueue { display: inline-flex; align-items: center; min-height: 40px; }
