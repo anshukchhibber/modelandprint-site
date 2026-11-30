@@ -213,7 +213,9 @@
 .sFoot small { margin-left: auto; color: var(--tx3); font-size: var(--fs-s); }
 .gDl { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 15px 14px;
        font-size: var(--fs-s); font-weight: 600; }
-.gDl a { display: inline-flex; align-items: center; min-height: 32px; }
+/* an inline block, not a flex box: its words are text, so a space between a
+   word and a kept-together pair stays a space */
+.gDl a { display: inline-block; padding-block: 7px; }
 @media (max-width: 600px) {
   .sFoot small { margin-left: 0; }
   /* a thumb, not a mouse: a link on its own (the footer's, a list of
@@ -226,5 +228,6 @@
   .lRefs li > a { display: inline-block; padding-block: 12px; min-width: 40px;
                   max-width: 100%; overflow-wrap: break-word; }
   .lQueue { display: inline-flex; align-items: center; min-height: 40px; }
-  .gDl a { min-height: 40px; }
+  .gDl a { padding-block: 11px; }
+  .qName { display: inline-block; padding-block: 10px; }
 }

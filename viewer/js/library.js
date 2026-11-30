@@ -36,6 +36,8 @@ function proof(p) {
   // on another person's copy, proven means proven HERE: their own print
   if (p.proof === 'printed') return ['ok', p.proof_mine ? 'print-proven · your print' : 'print-proven'];
   if (p.status === 'pending') return ['muted', 'check pending'];
+  // the website names a real print, never the lack of one (2026-11-29)
+  if (LIB.static) return p.status === 'supports' ? ['muted', 'needs supports'] : null;
   return ['muted', p.status === 'supports' ? 'needs supports · not printed yet'
     : 'not printed yet'];
 }
@@ -69,7 +71,7 @@ function copyOne(proj) {
 function projectLink(p) {
   const img = phOnError(el('img', { alt: '', loading: 'lazy',
     src: `data/pic/card/${p.slug}.webp` }));
-  const [cls, words] = proof(p);
+  const [cls, words] = proof(p) || [];
   return el('a', { class: 'lCard', href: p.url, title: p.blurb || null,
                    dataset: { cat: p.category } },
     el('div', { class: 'lCardImg' }, img),
@@ -79,7 +81,7 @@ function projectLink(p) {
       el('span', { class: 'lBlurb', text: p.tagline || p.blurb }),
       el('span', { class: 'lTakes' }, takes(p).map(t => el('span', { class: 'lTake', text: t }))),
       el('span', { class: 'lMarks' },
-        el('span', { class: 'lMark ' + cls, text: words }),
+        words ? el('span', { class: 'lMark ' + cls, text: words }) : null,
         p.hold ? el('span', { class: 'lMark warn',
           text: `${p.hold} piece${p.hold === 1 ? '' : 's'} not for use yet`,
           title: 'They print, but as modelled they cannot do their job. The guide says why.' }) : null,
@@ -130,7 +132,7 @@ function renderShelves() {
   const con = LIB.reference.find(x => x.slug === 'contributing');
   if (con) { $('lConA').href = 'article.html?ref=contributing'; $('lConLink').hidden = false; }
   showCategory('');
-  if (LIB.static) { $('lOpen').remove(); siteChrome(); }   // no workshop behind the website
+  if (LIB.static) { $('lOpen').remove(); $('lQueue').remove(); siteChrome(); }   // no workshop (or print queue) behind the website
   pageRail(LIB.static);
 }
 

@@ -65,7 +65,9 @@ function renderIntro(g) {
     h('span', { class: 'gBadge ' + (ready ? 'ok' : support ? 'warn' : 'muted'),
       text: ready ? '✓ every piece verified print-ready'
           : support ? '△ some pieces need supports' : 'verification pending' }),
-    h('span', { class: 'gBadge ' + (g.proof === 'printed' ? 'ok' : 'muted'),
+    // the website names a real print, never the lack of one (the maintainer,
+    // 2026-11-29: "low credibility everything marked as not printed")
+    STATIC && g.proof !== 'printed' ? null : h('span', { class: 'gBadge ' + (g.proof === 'printed' ? 'ok' : 'muted'),
       title: g.proof === 'printed' ? 'A real print of this has been recorded as good'
         : 'The checks say it prints. Nobody has recorded a real print of it yet.',
       text: g.proof === 'printed' ? (g.proof_mine ? 'print-proven · your print' : 'print-proven')

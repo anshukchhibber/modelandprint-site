@@ -21,7 +21,7 @@ export function siteChrome() {
   const nav = document.createElement('nav');
   nav.setAttribute('aria-label', 'Model & Print');
   for (const [href, text] of [['../', 'Model & Print'], ['library.html', 'Library'],
-    ['queue.html', 'Print queue'], ['../get-the-app.html', 'Get the app'],
+    ['../get-the-app.html', 'Get the app'],   // (the print queue is the app's, 2026-11-29)
     ['../licence.html', 'Licence'], ['../privacy.html', 'Privacy']]) {
     const a = document.createElement('a');
     a.href = href;

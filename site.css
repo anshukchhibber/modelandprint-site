@@ -392,8 +392,11 @@ em { font-style: normal; color: var(--cobalt); }
   .nav .hide-s { display: none; }
   .nav .btn { min-height: 40px; padding: 8px 14px; font-size: 14.5px; }
   /* a thumb, not a mouse: every link a visitor taps is 40 px tall */
-  .logo, .nav a, .foot nav a, .page td > a:only-child { display: inline-flex; align-items: center;
-                                                         min-height: 40px; min-width: 40px; max-width: 100%; }
+  .logo, .nav a, .foot nav a { display: inline-flex; align-items: center;
+                                min-height: 40px; min-width: 40px; max-width: 100%; }
+  /* a link that is a cell's words is an inline block, not a flex box: flex
+     made "SIL Open Font License 1.1" three items and dropped its spaces */
+  .page td > a:only-child { display: inline-block; padding-block: 11px; min-width: 40px; max-width: 100%; }
   .arrow { display: inline-flex; align-items: center; min-height: 40px; }
   .lede { font-size: 18px; }
   .band .wrap, .sec .wrap, .night .wrap { padding-top: 72px; padding-bottom: 80px; }

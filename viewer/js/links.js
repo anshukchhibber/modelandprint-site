@@ -55,7 +55,12 @@ const TOGETHER = [
   // a short bracketed bit, with what it speaks of ("Size (mm)", "mm (0.35)")
   /[\p{L}\p{N}]+ \([^()\s]{1,8}\)/gu,
 ];
-const skip = n => !n.parentElement || n.parentElement.closest('code, pre, script, style, textarea, .nb');
+// ... and never inside a flex or grid box: there each piece of a split text is
+// an item of its own and the space between them is dropped ("Download
+// themodel (STL)", the site review 2026-11-29)
+const boxy = el => /flex|grid/.test(getComputedStyle(el).display);
+const skip = n => !n.parentElement || !!n.parentElement.closest('code, pre, script, style, textarea, .nb')
+  || boxy(n.parentElement);
 
 // wrap [a, b) of text node n in a no-wrap span
 function nowrap(n, a, b) {
